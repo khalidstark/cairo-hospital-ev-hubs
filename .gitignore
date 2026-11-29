@@ -3,3 +3,6 @@ data/raw/
 .env
 *.log
 __pycache__/
+*.pbf
+data/raw/
+data/interim/
