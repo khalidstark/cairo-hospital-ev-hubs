@@ -7,7 +7,7 @@ E=pd.read_parquet("data/processed/eval_base.parquet") if False else None
 meta=dict(
  title="Hospital EV Hubs, Greater Cairo",
  universe=dict(osm_hospital_campuses=234,overture_added=620,candidates=515),
- cases={"base":"Base: sourced fleet path (x7.5 by 2030), station build-out elasticity 0.6, capex as modelled",
+ cases={"base":"Base: sibling fleet path (11,100 EVs in 2026, 52,000 in 2030, 159,000 in 2035), station build-out elasticity 0.6, capex as modelled",
         "upside":"Upside: EV adoption growth doubled (high) and stations grow slower (elasticity 0.3)",
         "upside_cheap":"Upside + capex -30%",
         "chargers_only_base":"Base without canopy","chargers_only_upside_cheap":"Upside + capex -30%, no canopy"},

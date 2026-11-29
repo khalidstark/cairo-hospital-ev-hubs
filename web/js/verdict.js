@@ -13,24 +13,24 @@ function pctile(arr, p) { var a = arr.slice().sort(function (x, y) { return x - 
 function tornado(ctx, st) {
   var rows = ctx.sens.tornado.map(function (t) { return { l: t.label, lo: t.lo[st], hi: t.hi[st] }; });
   rows.sort(function (a, b) { return Math.max(Math.abs(b.lo), Math.abs(b.hi)) - Math.max(Math.abs(a.lo), Math.abs(a.hi)); });
-  var W = 440, padL = 12, padR = 12, rowH = 44, top = 30, H = top + rows.length * rowH + 28;
+  var W = 440, padL = 12, padR = 12, rowH = 44, top = 30, H = top + rows.length * rowH + 40;
   var mx = Math.max.apply(null, rows.map(function (r) { return Math.max(Math.abs(r.lo), Math.abs(r.hi)); })) || 1;
   var cx = W / 2, half = (W - padL - padR) / 2 - 34, sc = half / mx;
   var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-labelledby="tor-t tor-d" style="max-width:680px;margin:0 auto"><title id="tor-t">Tornado chart of NPV sensitivity</title><desc id="tor-d">Change in 12-year NPV for the average modelled hub under ' + STR[st] + ', for each assumption moved from its first to its second stated value. Negative changes point left, positive right.</desc>';
   o += '<text x="' + (cx - 8) + '" y="14" text-anchor="end" class="t-ink" font-size="11">Worse for NPV</text><text x="' + (cx + 8) + '" y="14" font-size="11" class="t-ink">Better</text>';
   rows.forEach(function (r, i) {
     var y = top + i * rowH;
+    o += '<line x1="' + cx + '" x2="' + cx + '" y1="' + (y + 15) + '" y2="' + (y + 40) + '" stroke="var(--mute)" stroke-width="1"/>';
     o += '<text x="' + padL + '" y="' + (y + 11) + '" font-size="11.5" class="t-ink">' + esc(r.l) + '</text>';
     [['lo', r.lo], ['hi', r.hi]].forEach(function (p, j) {
       var v = p[1], by = y + 17 + j * 11, w = Math.abs(v) * sc;
-      if (Math.abs(v) < 1) { return; }
+      if (Math.abs(v) < 1) { if (j === 0 && Math.abs(r.hi) < 1) o += '<text x="' + (cx + 8) + '" y="' + (y + 31) + '" font-size="10">no effect under this structure</text>'; return; }
       var x = v < 0 ? cx - w : cx;
       o += '<rect x="' + x.toFixed(1) + '" y="' + by + '" width="' + Math.max(1.5, w).toFixed(1) + '" height="9" rx="1.5" fill="' + (v < 0 ? 'var(--loss)' : 'var(--gain)') + '"' + (j ? ' fill-opacity=".72"' : '') + '/>';
       o += '<text x="' + (v < 0 ? x - 4 : x + w + 4) + '" y="' + (by + 8) + '" text-anchor="' + (v < 0 ? 'end' : 'start') + '" font-size="9.5">' + k(v, true) + '</text>';
     });
   });
-  o += '<line x1="' + cx + '" x2="' + cx + '" y1="' + (top - 4) + '" y2="' + (H - 24) + '" stroke="var(--ink)" stroke-width="1"/>';
-  o += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5">0 = base NPV of ' + k(ctx.sens.base[st]) + ' per hub. First-named value is the solid bar, second is the lighter bar.</text></svg>';
+  o += '<text x="' + padL + '" y="' + (H - 18) + '" font-size="10.5">0 is the base NPV of ' + k(ctx.sens.base[st]) + ' per hub.</text><text x="' + padL + '" y="' + (H - 5) + '" font-size="10.5">Solid bar: first value named. Lighter bar: second value.</text></svg>';
   return o;
 }
 

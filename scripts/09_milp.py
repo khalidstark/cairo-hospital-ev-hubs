@@ -1,4 +1,4 @@
-"""Portfolio MILP: choose hospitals and build year (2026-2032) under capex budget, annual build limit and cannibalisation (hubs <2 km apart exclusive).
+"""Portfolio MILP: choose hospitals and build year (2026-2034) under capex budget, annual build limit and cannibalisation (hubs <2 km apart exclusive).
 Objectives per structure: NPV (to 2026) of the capex-bearing party(ies). Also coverage objective (max EV kWh/day served in 2032). HiGHS via scipy.milp. Baselines: rank by beds / pop / demand.
 Outputs data/processed/eval_base.parquet, web/data/portfolio.json, web/data/or_results.json"""
 import sys,time,json; sys.path.insert(0,"scripts")

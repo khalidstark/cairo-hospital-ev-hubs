@@ -149,7 +149,7 @@ function onHover(info) {
   if (o && info.layer && info.layer.id === 'hospitals') {
     S.hover = o.cid;
     var f = o.fin[S.cse][S.struct];
-    tip.innerHTML = '<b dir="auto">' + esc(o.name) + '</b>' + (o.name_ar ? '<span class="ar" lang="ar">' + esc(o.name_ar) + '</span>' : '') +
+    tip.innerHTML = '<b dir="auto">' + esc(o.name) + '</b>' + (o.name_ar && o.name_ar !== o.name ? '<span class="ar" lang="ar">' + esc(o.name_ar) + '</span>' : '') +
       '<div class="row"><span>' + METRICS[S.metric] + '</span><span class="num">' + n0(o[S.metric]) + '</span></div>' +
       '<div class="row"><span>NPV, ' + STRUCTS.filter(function (x) { return x.id === S.struct; })[0].name + '</span><span class="num ' + (f.npv < 0 ? 'neg' : 'pos') + '">' + usd(f.npv, true) + '</span></div>' +
       '<div class="row"><span>Click for details</span><span></span></div>';
@@ -295,7 +295,8 @@ function select(cid) {
   try { history.replaceState(null, '', '#h=' + cid); } catch (e) {}
   site = null; siteFor = null; render();
   map.flyTo({ center: [h.lon, h.lat], zoom: 17, pitch: 58, bearing: -22, padding: mapPad(), duration: 1600, essential: true });
-  var go = function () { if (S.sel !== cid) return; site = buildSite(h); siteFor = cid; render(); renderCard(true); };
+  var go = function () { if (S.sel !== cid) return; site = buildSite(h); siteFor = cid; render(); renderCard(true);
+    if (site.label) { var mid = [(h.lon + site.label.p[0]) / 2, (h.lat + site.label.p[1]) / 2]; map.easeTo({ center: mid, zoom: 17, pitch: 58, bearing: -22, padding: mapPad(), duration: 900 }); } };
   if (D.buildings !== undefined && bigP) bigP.then(go); else loadBig().then(go);
 }
 function deselect() {
@@ -328,7 +329,7 @@ function renderCard(sitePatched) {
   var fin = ['s1', 's2', 's3'].map(function (s) { return f[s]; });
   var html = '' +
     '<div class="card-head"><button class="x" id="card-x" aria-label="Close hospital card">×</button>' +
-    '<h2 dir="auto">' + esc(h.name) + '</h2>' + (h.name_ar ? '<div class="ar" lang="ar" dir="rtl">' + esc(h.name_ar) + '</div>' : '') +
+    '<h2 dir="auto">' + esc(h.name) + '</h2>' + (h.name_ar && h.name_ar !== h.name ? '<div class="ar" lang="ar" dir="rtl">' + esc(h.name_ar) + '</div>' : '') +
     '<div class="chips">' + flags.join('') + '</div></div>' +
     '<div class="sec"><h3>The site</h3><div class="grid2">' +
     fact('Beds (estimated)', n0(h.beds_est), 'from ' + n0(h.footprint_m2) + ' m2 footprint') +
@@ -506,7 +507,7 @@ function boot() {
   S.theme = document.documentElement.getAttribute('data-theme') || 'dark';
   setTheme(S.theme, false);
   loadAll().then(function () {
-    H = D.hospitals.features.map(function (f) { var p = f.properties; p.lon = f.geometry.coordinates[0]; p.lat = f.geometry.coordinates[1]; HBY[p.cid] = p; return p; });
+    H = D.hospitals.features.map(function (f) { var p = f.properties; p.name = p.name || p.name_ar || 'Unnamed hospital (#' + p.cid + ')'; p.lon = f.geometry.coordinates[0]; p.lat = f.geometry.coordinates[1]; HBY[p.cid] = p; return p; });
     return initMap();
   }).then(function () {
     bindEvents(); bindSearch(); bindSheet('dock', 'dock-handle'); bindSheet('card', 'card-handle');

@@ -21,7 +21,7 @@ Tags: **V** verified in a cited source, **D** derived arithmetic from a verified
 | EV plug-in rate, kWh per session | 50%, 12 kWh | A | |
 | Public charging per EV | 2.2 kWh/day | S | |
 | Stations 2026 | 457 mapped | S/V | TomTom + OSM sweep; grows as fleet^0.6 (A) |
-| Hub attractiveness vs average station | 1.0, scaled by 3 km population / 622,000 (clip 0.2-2.5) and by local charger density (clip 0.6-1.6) | A | 2026 average station demand = 87 kWh/day matches the sibling's observed ~85 |
+| Hub attractiveness vs average station | 1.0, scaled by 3 km population / 622,000 (clip 0.2-2.5) and by local charger density (clip 0.6-1.6) | A | system average 53 kWh/day per station in 2026; hospital hubs modelled ~54% busier via population and density factors (location premium, unproven); the sibling's 85 is modelled, not observed |
 | GFA per bed, floors | 150 m2, 4 | A | calibrated on four anchors (median ratio 1.08) |
 | Hospital electricity | 135 kWh/m2/yr (~20 MWh/bed/yr) | A | Shefaa Al Orman: 1.3 MWp = ~38% of use (UICC, V) |
 | Charger capex | AC 22 kW USD 1,500; DC 60 kW USD 18,000 | S | no Egyptian installed price found |

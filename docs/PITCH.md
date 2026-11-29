@@ -7,10 +7,10 @@ Egypt has about 18,500 EVs licensed (2021-25) and ~457 mapped charging stations 
 OSM (291 hospital objects -> 234 campuses) + Overture places (620 added) = 854 hospital sites, 515 with an estimated 100+ beds; 1.5 M Overture/Microsoft/Google building footprints; OSM parking; WorldPop 3 km catchments; PVGIS yield (1,705-1,814 kWh/kWp); 460 existing chargers; TomTom flow, EV search and parking search for 613 hospitals (1,137 calls); real tariff and regulation sources with verified/unverified labels. Honest data findings: bed counts do not exist at scale (estimated from footprints, calibrated to four anchors), parking is mostly unmapped, hospital tariffs are unverified.
 
 ## Method (docs/OR_MODEL.md)
-1. Demand: visitors/staff vehicles from beds (outpatient ratio from Ain Shams: 0.88 per bed per day) x EV share; plus catchment public demand calibrated so that average 2026 station demand equals the observed ~85 kWh/day.
+1. Demand: visitors/staff vehicles from beds (outpatient ratio from Ain Shams: 0.88 per bed per day) x EV share; plus catchment public demand with a location premium over the system-average 53 kWh/day per station in 2026.
 2. Chargers: M/M/c Erlang-C at P(wait) <= 20%.
 3. Solar + battery: hourly dispatch LP on PVGIS data over the real flat tariffs and an illustrative ToU.
-4. Portfolio: MILP over 515 hospitals x 9 build years with budget, 15 builds/year cap and 2 km cannibalisation; gap <= 0.02%; beats naive rankings by 21-128% when anything is investable.
+4. Portfolio: MILP over 515 hospitals x 9 build years with budget, 15 builds/year cap and 2 km cannibalisation; gap <= 0.02%; beats naive (sign-blind, single-year) rankings by 21-128% when anything is investable.
 5. Finance: three structures (operator-owned, host-financed canopy PPA, hospital-owned + management fee), NPV/IRR/payback, tornado and break-even.
 
 ## Results
@@ -18,7 +18,7 @@ OSM (291 hospital objects -> 234 campuses) + Overture places (620 added) = 854 h
 - Break-even needs ~820 kWh/day per hub (chargers only) or ~1,430 with a canopy; the median hospital reaches 236 kWh/day by 2035.
 - Hospital visitors are only ~12% of demand: the hospital is a **host**, the customers are the neighbourhood.
 - Canopy at USD 850/kWp loses; rooftop PV at USD 550/kWp wins over 25 years; battery saves nothing at flat tariffs.
-- Upside (fast adoption, slower station growth, capex -30%): host-financed canopy via PPA gives 44 hubs, USD 8 M, NPV +1.15 M; chargers only: 48 hubs, USD 4 M, +1.25 M.
+- Upside corner (fast adoption, slower station growth, capex -30%, all three coinciding): host-financed canopy via PPA gives 44 hubs, USD 8 M, NPV +1.15 M; chargers only: 48 hubs, USD 4 M, +1.25 M.
 
 ## Business model
 Structure 2 with a charger-only operator: the operator funds EV-ready bays and chargers; the hospital (or an ESCO) funds rooftop PV and sells EV-coincident kWh at 85% of its tariff; hub rent 5%. Prepare EV-ready now, add DC on a utilisation trigger of 35%, wait for a real PV quote. Regulation: licensed operator required (verified, secondary); third-party on-site PPA legality open.
