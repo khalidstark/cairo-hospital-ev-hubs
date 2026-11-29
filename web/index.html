@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hospital EV Hubs, Greater Cairo</title>
+<meta name="description" content="Solar-canopy EV charging at 515 candidate hospitals in Greater Cairo: where it pays, where it does not, and what must be true.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e5a66'/%3E%3Cpath d='M5 13 L27 9 L27 13 L5 17Z' fill='%23ffc247'/%3E%3Crect x='14' y='15' width='4' height='11' fill='%23fff'/%3E%3Crect x='11' y='18' width='10' height='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,500&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Set theme before paint: stored choice, else system preference.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('hub-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#map">Skip to map</a>
+
+<header id="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="m-bg"/><path d="M5 13 L27 9 L27 13 L5 17Z" class="m-roof"/><rect x="14" y="15" width="4" height="11" class="m-cross"/><rect x="11" y="18" width="10" height="4" class="m-cross"/></svg>
+    <div class="brand-t"><h1>Hospital EV hubs</h1><span>Greater Cairo</span></div>
+  </div>
+  <nav class="views" role="tablist" aria-label="View">
+    <button role="tab" id="v-map" aria-selected="true" data-view="map">Map</button>
+    <button role="tab" id="v-verdict" aria-selected="false" data-view="verdict">Verdict</button>
+  </nav>
+  <button id="theme" class="icon-btn" aria-label="Switch to light theme" title="Toggle theme">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-sun" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="i-moon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<main id="stage">
+  <div id="map" aria-label="Map of candidate hospitals in Greater Cairo"></div>
+  <div id="tooltip" role="tooltip" hidden></div>
+
+  <div id="loading" class="loading" role="status">
+    <div class="spin" aria-hidden="true"></div>
+    <p id="loading-msg">Loading 515 hospitals, 20,000 buildings and the portfolio model</p>
+  </div>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <!-- Dock: left rail on desktop, bottom sheet on mobile -->
+  <aside id="dock" class="sheet" data-state="half" aria-label="Controls">
+    <button class="handle" id="dock-handle" aria-label="Expand or collapse panel"><span></span></button>
+    <div class="tabs" role="tablist" aria-label="Panel">
+      <button role="tab" id="t-explore" aria-selected="true" data-tab="explore">Explore</button>
+      <button role="tab" id="t-portfolio" aria-selected="false" data-tab="portfolio">Rollout plan</button>
+    </div>
+    <div class="sheet-body" id="dock-body">
+      <div id="banner" class="banner" role="status"></div>
+
+      <section id="pane-explore" role="tabpanel" aria-labelledby="t-explore">
+        <div class="field">
+          <label class="lab" id="lab-case">Scenario</label>
+          <div class="seg" role="radiogroup" aria-labelledby="lab-case" id="seg-case"></div>
+          <p class="hint" id="case-hint"></p>
+        </div>
+        <div class="field">
+          <label class="lab" id="lab-struct">Who owns what</label>
+          <div class="seg" role="radiogroup" aria-labelledby="lab-struct" id="seg-struct"></div>
+          <p class="hint" id="struct-hint"></p>
+        </div>
+        <div class="field">
+          <label class="lab" for="sel-metric">Marker size shows</label>
+          <select id="sel-metric">
+            <option value="kwh_2026">Demand 2026 (kWh/day)</option>
+            <option value="kwh_2030" selected>Demand 2030 (kWh/day)</option>
+            <option value="kwh_2035">Demand 2035 (kWh/day)</option>
+            <option value="beds_est">Estimated beds</option>
+            <option value="veh_day">Vehicles per day</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lab" for="q">Find a hospital</label>
+          <div class="search">
+            <input id="q" type="search" placeholder="Name in English or Arabic" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list">
+            <ul id="q-list" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lab">Layers</span>
+          <label class="chk"><input type="checkbox" id="lay-chargers"><span>Existing chargers</span><i class="sw sw-chg"></i></label>
+          <label class="chk"><input type="checkbox" id="lay-subs"><span>Substations</span><i class="sw sw-sub"></i></label>
+        </div>
+        <div class="legend" id="legend" aria-label="Legend"></div>
+      </section>
+
+      <section id="pane-portfolio" role="tabpanel" aria-labelledby="t-portfolio" hidden>
+        <div class="field">
+          <label class="lab" for="rng-budget">Capital budget <output id="budget-out">8 M USD</output></label>
+          <input type="range" id="rng-budget" min="0" max="3" step="1" value="2" list="budget-ticks" aria-valuetext="8 million US dollars">
+          <datalist id="budget-ticks"><option value="0" label="2"></option><option value="1" label="4"></option><option value="2" label="8"></option><option value="3" label="16"></option></datalist>
+          <div class="ticks" aria-hidden="true"><span>2</span><span>4</span><span>8</span><span>16</span><em>USD M</em></div>
+        </div>
+        <div class="field">
+          <span class="lab">Objective</span>
+          <div class="seg two" role="radiogroup" aria-label="Objective" id="seg-obj"></div>
+        </div>
+        <div id="pf-summary"></div>
+        <div id="pf-timeline"></div>
+        <div id="pf-baselines"></div>
+        <p class="hint">Scenario and ownership are the ones chosen in Explore. Rings on the map show the rollout year.</p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Hospital card: right panel on desktop, bottom sheet on mobile -->
+  <aside id="card" class="sheet" data-state="half" hidden aria-label="Hospital detail">
+    <button class="handle" id="card-handle" aria-label="Expand or collapse hospital card"><span></span></button>
+    <div class="sheet-body" id="card-body" tabindex="-1"></div>
+  </aside>
+
+  <section id="verdict" hidden aria-label="Verdict">
+    <div class="v-inner" id="verdict-inner"></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.0.38/dist.min.js"></script>
+<script src="js/verdict.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

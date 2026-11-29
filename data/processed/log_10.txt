@@ -1,0 +1,26 @@
+base {'s1': -91552, 's2': -67424, 's3': -80371, 'kwh': 649, 'n1': 0, 'n2': 0, 'n3': 0, 'capex': 174826, 'pb1': 12, 'irr1': 0.0}
+EV adoption: low (half growth) / high (double)     S1     -6202      9741  S2     -7177     11316
+Demand multiplier 0.5x / 2x                        S1      7784     18721  S2      5807     23779
+Retail price 0.8x / 1.2x                           S1    -22033     22033  S2    -24772     24772
+Capex +30% / -30%                                  S1    -56777     56777  S2    -56453     56453
+Operator discount rate 18% / 10%                   S1    -14707     20205  S2     -8049     10961
+Hospital tariff EGP 2.2 / 3.4 per kWh              S1     -4534      4687  S2     -7406      7657
+EV supply tariff EGP 3.2 / 2.2                     S1     -5691      6681  S2     -6401      7514
+Tariff drift in USD -3%/yr / +2%/yr                S1    -14315     11187  S2    -18168     14245
+EGP shock to 70/USD, tariffs unchanged / none      S1    -22612         0  S2    -27946         0
+Station build-out elasticity 1.0 / 0.3             S1      4889     21066  S2      2553     27314
+Hub attractiveness 0.5x / 2x vs avg station        S1      5729     25819  S2      3874     30511
+Canopy cover 0.5 -> 0 (chargers only)              S1         0     48226  S2         0     30290
+PV capex USD 850 -> 500/kWp                        S1         0     39577  S2         0     39132
+Host revenue share 20% / 0%                        S1     -8474      8474  S2         0         0
+s1 S1 operator-owned {'demand_mult': 5.15035192668438, 'kwh_day_per_hub_y5': np.float64(3343.678998950845), 'capex_mult': 0.5162559591233731, 'price_mult': 1.8310314267873764, 'host_tariff_egp': 14.704736242443321, 'disc': None}
+s2 S2 host canopy PPA (joint) {'demand_mult': 4.2578185349702835, 'kwh_day_per_hub_y5': np.float64(2764.234098831562), 'capex_mult': 0.6416976906359195, 'price_mult': 1.5443697422742844, 'host_tariff_egp': 8.161193141788246, 'disc': None}
+s3 S3 hospital-owned {'demand_mult': 5.9008650332689285, 'kwh_day_per_hub_y5': np.float64(3830.9223851595284), 'capex_mult': 0.5781707905232907, 'price_mult': 1.6303203850984573, 'host_tariff_egp': 10.38108440592885, 'disc': None}
+base {2026: (-100, -77), 2027: (-97, -73), 2028: (-95, -72), 2029: (-93, -69), 2030: (-92, -67), 2031: (-90, -66), 2032: (-89, -65), 2033: (-88, -63), 2034: (-87, -61), 2035: (-85, -59), 2036: (-84, -59)}
+high {2026: (-93, -69), 2027: (-90, -65), 2028: (-87, -62), 2029: (-84, -59), 2030: (-82, -56), 2031: (-80, -54), 2032: (-79, -53), 2033: (-77, -50), 2034: (-76, -49), 2035: (-75, -47), 2036: (-76, -48)}
+tariff_egp     2.20  2.79  3.40
+capex_usd_kwp                  
+300             289   458   633
+450             119   288   462
+550               5   174   349
+850            -336  -167     8

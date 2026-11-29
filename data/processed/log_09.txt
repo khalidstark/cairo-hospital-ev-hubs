@@ -16,3 +16,55 @@ upside v_s1 2.0 8 0.04 1.88 gap 0.0
 upside v_s1 4.0 8 0.04 1.88 gap 0.0
 upside v_s1 8.0 8 0.04 1.88 gap 0.0
 upside v_s1 16.0 8 0.04 1.88 gap 0.0
+upside v_s2 2.0 8 0.14 1.88 gap 0.0036
+upside v_s2 4.0 16 0.2 3.83 gap 0.002
+upside v_s2 8.0 17 0.2 4.04 gap 0.0
+upside v_s2 16.0 17 0.2 4.04 gap 0.0
+upside v_s3 2.0 0 0.0 0.0 gap 0.0
+upside v_s3 4.0 0 0.0 0.0 gap 0.0
+upside v_s3 8.0 0 0.0 0.0 gap 0.0
+upside v_s3 16.0 0 0.0 0.0 gap 0.0
+upside cov 4.0 26 29437 -1.24
+upside cov 8.0 54 41436 -2.69
+upside_cheap v_s1 2.0 14 0.39 2.0 gap 0.0
+upside_cheap v_s1 4.0 26 0.55 3.99 gap 0.001
+upside_cheap v_s1 8.0 31 0.57 4.7 gap 0.0
+upside_cheap v_s1 16.0 31 0.57 4.7 gap 0.0
+upside_cheap v_s2 2.0 18 0.67 2.0 gap 0.0009
+upside_cheap v_s2 4.0 31 1.02 3.97 gap 0.0032
+upside_cheap v_s2 8.0 44 1.15 7.99 gap 0.0002
+upside_cheap v_s2 16.0 47 1.16 9.01 gap 0.0
+upside_cheap v_s3 2.0 13 0.38 1.99 gap 0.0035
+upside_cheap v_s3 4.0 26 0.58 4.0 gap 0.0013
+upside_cheap v_s3 8.0 35 0.64 7.1 gap 0.0
+upside_cheap v_s3 16.0 35 0.64 7.1 gap 0.0
+upside_cheap cov 4.0 38 36256 -0.17
+upside_cheap cov 8.0 80 45870 -1.0
+chargers_only_base v_s1 2.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s1 4.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s1 8.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s1 16.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s2 2.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s2 4.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s2 8.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s2 16.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s3 2.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s3 4.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s3 8.0 0 0.0 0.0 gap 0.0
+chargers_only_base v_s3 16.0 0 0.0 0.0 gap 0.0
+chargers_only_base cov 4.0 81 18200 -2.21
+chargers_only_base cov 8.0 102 19282 -2.49
+chargers_only_upside_cheap v_s1 2.0 25 0.68 1.99 gap 0.0025
+chargers_only_upside_cheap v_s1 4.0 41 0.84 3.58 gap 0.0
+chargers_only_upside_cheap v_s1 8.0 41 0.84 3.58 gap 0.0
+chargers_only_upside_cheap v_s1 16.0 41 0.84 3.58 gap 0.0
+chargers_only_upside_cheap v_s2 2.0 28 0.99 2.0 gap 0.0003
+chargers_only_upside_cheap v_s2 4.0 48 1.25 3.98 gap 0.0
+chargers_only_upside_cheap v_s2 8.0 48 1.25 3.98 gap 0.0
+chargers_only_upside_cheap v_s2 16.0 48 1.25 3.98 gap 0.0
+chargers_only_upside_cheap v_s3 2.0 20 0.54 2.0 gap 0.0023
+chargers_only_upside_cheap v_s3 4.0 35 0.66 3.44 gap 0.0
+chargers_only_upside_cheap v_s3 8.0 35 0.66 3.44 gap 0.0
+chargers_only_upside_cheap v_s3 16.0 35 0.66 3.44 gap 0.0
+chargers_only_upside_cheap cov 4.0 84 48862 0.04
+chargers_only_upside_cheap cov 8.0 102 50719 -0.18
