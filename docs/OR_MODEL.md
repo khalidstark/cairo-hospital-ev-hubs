@@ -31,3 +31,25 @@ NPV at each party's rate (14% operator, 10% host), IRR by bisection, payback = f
 
 ## Limits
 Euclidean 2 km cannibalisation (no network routing); one demand scenario per MILP; no grid-capacity constraint; no hospital meter data; bed counts estimated from footprints; demand is a modelled share of a national fleet, not observed utilisation; no ML was used because there is no labelled target to cross-validate (only about 8 sourced bed counts and no charger utilisation data), and an unvalidated model would add false precision.
+
+## 6. Hourly demand, queue design and uncertainty (added 2026-11-30)
+Code: `scripts/hourly_demand.py` (hook), `scripts/hourly_fin.py` (plugs it into `fin.evaluate` by monkeypatch; `fin.py` and scripts 01-13 unchanged), `14_conformal_demand.py`, `15_hourly_effects.py`, `16_hourly_milp.py`. Outputs: `data/processed/conformal_demand.json`, `hourly_effects.json`, `hourly_milp.json`, `hourly_queue_tables.json`.
+
+**Hook.** Fallback profile = energy-weighted mix of a hospital visitor/staff arrival shape (shift changes about 07-08 and 14-15, outpatients 09-12, visiting hours 16-20; built from dwell logic) and the public double-peak shape (the sibling's, assumed). **All shapes are assumptions; none is measured.** `PopAdapter` loads `/Users/khalid/projects/_shared_data/population/pop_api.py` if `READY` exists; it did not exist when these runs were made, so `profile_source = fallback_assumption` in every output file.
+
+**Queue.** M(t)/M/c with hourly arrival rates (AC: 2 h occupancy, 12 kWh, 65% of energy; DC: 40 min, 30 kWh, 35%), Kolmogorov forward equations by matrix exponential, periodic steady state, chargers = smallest c with P(wait in the worst hour) <= 20%. Verified against Erlang C for a constant rate. **Important finding:** for the same peak-hour share, the time-varying queue is far more permissive than the stationary peak-hour Erlang C the original `design()` uses, because a one-hour peak does not let a 2-hour-dwell queue reach steady state. With a flat shape (peak 12% AC / 8% DC) 6 AC plugs serve 540 kWh/day under M(t)/M/c against 278 under stationary Erlang C; 2 DC 1,636 against 1,189. Most of the hourly effect below is this change of queue treatment, not the hospital shape (variant FQ isolates it).
+
+**Variants (build 2030, design year 2034, base fleet, all 515 candidates).** F = original; FQ = flat 12%/8% peak shares with M(t)/M/c; H = hospital hourly shape with M(t)/M/c, also used for the PV-coincidence term; Hs = H with the AC arrival shape sharpened so its peak hour carries 12%.
+| | mean AC / DC | mean capex | mean NPV S1 | top-50 mean NPV S1 | NPV>0 (S1) |
+|---|---|---|---|---|---|
+| F | 6.1 / 1.3 | USD 166 k | -99 k | -92 k | 0 |
+| FQ | 4.0 / 1.2 | 159 k | -91 k | -81 k | 0 |
+| H | 3.9 / 1.2 | 160 k | -92 k | -81 k | 0 |
+| Hs | 4.7 / 1.2 | 162 k | -94 k | -85 k | 0 |
+Ranking against F: Spearman 0.93 (H, NPV S1; 0.86 for S2), top-10 overlap 4, top-25 16, top-50 33; FQ vs H: 0.96, 5, 17, 40. In the `upside_cheap` case the share of hospitals with NPV>0 moves from 27% to 35% (S1) and 48% to 57% (S2).
+
+**Break-even (chargers only, 14%, 12 y, steady load).** The repo's "standard hub" (4 AC + 2 DC, USD 56 k) breaks even at 821 kWh/day, but that hub **cannot meet the 20% queue target** at that load: with 4 AC + 2 DC the queue-feasible load is 160 kWh/day under the original stationary design and 310-317 under M(t)/M/c. A hub sized to the queue target breaks even at **1,050 kWh/day (11 AC + 2 DC, capex USD 71 k) with the hourly or FQ design, 1,170 with the sharpened shape, and 2,000 kWh/day (32 AC + 3 DC, USD 137 k) with the original stationary peak-hour design**. Against a modelled median of 236 kWh/day by 2035 (top candidate 766) the gap does not close.
+
+**Battery LP against the hourly profile.** USD 0 saving under the flat tariff; under the illustrative ToU about USD 4.1 k/yr for a 250 kWh battery (payback about 15 y), identical for the shared and the hospital shape because this LP lets the battery serve the hospital's flat load as well (the earlier `08_dispatch_lp.py` figure of 19-27 y uses a different day sampling and EV-only discharge, so the two are not comparable).
+
+**Conformal intervals.** `14_conformal_demand.py`; see `docs/BUSINESS_MODEL.md`. **Portfolio MILP with hourly demand:** see `docs/BUSINESS_MODEL.md` (table) and `hourly_milp.json`; the MILP itself (`09_milp.solve`) is unchanged, only the per-(hospital, year) capex and NPV table fed into it differ.

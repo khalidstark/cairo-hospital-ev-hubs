@@ -1,0 +1,241 @@
+{
+ "n_sites": 515,
+ "n_blocks": 59,
+ "block_km": 5,
+ "p_demand": {
+  "alpha0.1": {
+   "spatial_block": {
+    "coverage_mean": 0.8712721456557321,
+    "coverage_sd": 0.12641105510116027,
+    "coverage_p05": 0.6311758055398531,
+    "q_median": 2.531191069432163
+   },
+   "naive_random": {
+    "coverage_mean": 0.9007100734036393,
+    "coverage_sd": 0.03502441633072887,
+    "coverage_p05": 0.838224937862469,
+    "q_median": 2.466319221257142
+   }
+  },
+  "alpha0.2": {
+   "spatial_block": {
+    "coverage_mean": 0.77040682832722,
+    "coverage_sd": 0.16923232414505157,
+    "coverage_p05": 0.4323809523809525,
+    "q_median": 2.036752433509907
+   },
+   "naive_random": {
+    "coverage_mean": 0.8054418161353288,
+    "coverage_sd": 0.049907441313019156,
+    "coverage_p05": 0.7182099690340625,
+    "q_median": 1.8876275350950058
+   }
+  }
+ },
+ "p_pop": {
+  "alpha0.1": {
+   "spatial_block": {
+    "coverage_mean": 0.8601712744928639,
+    "coverage_sd": 0.13325579953369174,
+    "coverage_p05": 0.6032440476190476,
+    "q_median": 2.4632217708615567
+   },
+   "naive_random": {
+    "coverage_mean": 0.9050646304765024,
+    "coverage_sd": 0.037730639070715735,
+    "coverage_p05": 0.8369118038902211,
+    "q_median": 2.452854393403901
+   }
+  },
+  "alpha0.2": {
+   "spatial_block": {
+    "coverage_mean": 0.7891548184211729,
+    "coverage_sd": 0.16430187693527726,
+    "coverage_p05": 0.460777948943662,
+    "q_median": 2.063498239527288
+   },
+   "naive_random": {
+    "coverage_mean": 0.7997583480427797,
+    "coverage_sd": 0.048047740993790555,
+    "coverage_p05": 0.7175284459167507,
+    "q_median": 1.8826068292199967
+   }
+  }
+ },
+ "oof_r2_log": -0.035544056116892264,
+ "oof_spearman": 0.03426133203618541,
+ "fit_slopes": [
+  -0.06585815289912765,
+  -0.23623420229208297,
+  -0.40979259109611016,
+  -0.21937957335778788,
+  -0.1633906604724058
+ ],
+ "q90": 2.5516693479841823,
+ "q80": 1.800688857683192,
+ "mult90": [
+  0.07795142926487358,
+  12.828501150403142
+ ],
+ "mult80": [
+  0.1651850600226279,
+  6.0538162462332545
+ ],
+ "upside_cheap_share_npv_pos": {
+  "lo90": {
+   "share_s1_pos": 0.0,
+   "share_s2_pos": 0.0
+  },
+  "med": {
+   "share_s1_pos": 0.2737864077669903,
+   "share_s2_pos": 0.4796116504854369
+  },
+  "hi90": {
+   "share_s1_pos": 1.0,
+   "share_s2_pos": 1.0
+  }
+ },
+ "site_level_base_2030_build": {
+  "s1": {
+   "share_npv_pos_lower90": 0.0,
+   "share_npv_pos_median": 0.0,
+   "share_npv_pos_upper90": 0.4116504854368932,
+   "share_npv_pos_upper80": 0.170873786407767,
+   "median_npv_lo": -70396.90004815954,
+   "median_npv_med": -86709.27482562853,
+   "median_npv_hi": -26495.569216677777,
+   "n_sites": 515,
+   "expected_share_npv_pos": 0.011948543689320388,
+   "rank_indep": {
+    "k10": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.00355,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 0
+    },
+    "k25": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.10484,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 44
+    },
+    "k50": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 7,
+     "mean_p_pointtopk": 0.28119000000000005,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 81
+    }
+   },
+   "rank_block_shared": {
+    "k10": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.023100000000000002,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 7
+    },
+    "k25": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.13235999999999998,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 39
+    },
+    "k50": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 6,
+     "mean_p_pointtopk": 0.27264999999999995,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 76
+    }
+   }
+  },
+  "s2": {
+   "share_npv_pos_lower90": 0.0,
+   "share_npv_pos_median": 0.0,
+   "share_npv_pos_upper90": 0.5941747572815534,
+   "share_npv_pos_upper80": 0.24271844660194175,
+   "median_npv_lo": -51244.35357707259,
+   "median_npv_med": -66960.28590842959,
+   "median_npv_hi": 16375.751238648076,
+   "n_sites": 515,
+   "expected_share_npv_pos": 0.03460970873786408,
+   "rank_indep": {
+    "k10": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.01675,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 0
+    },
+    "k25": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.06276,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 46
+    },
+    "k50": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 3,
+     "mean_p_pointtopk": 0.17711999999999997,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 110
+    }
+   },
+   "rank_block_shared": {
+    "k10": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.032100000000000004,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 5
+    },
+    "k25": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 0,
+     "mean_p_pointtopk": 0.0928,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 45
+    },
+    "k50": {
+     "n_p_in_topk_ge_0_9": 0,
+     "n_p_in_topk_ge_0_5": 4,
+     "mean_p_pointtopk": 0.19337999999999997,
+     "n_rank_p95_le_k": 0,
+     "n_interval_nonoverlap_vs_rest": 0,
+     "n_outside_with_p_ge_0_2": 99
+    }
+   }
+  },
+  "s3": {
+   "share_npv_pos_lower90": 0.0,
+   "share_npv_pos_median": 0.0,
+   "share_npv_pos_upper90": 0.38058252427184464,
+   "share_npv_pos_upper80": 0.10485436893203884,
+   "median_npv_lo": -52356.49242383629,
+   "median_npv_med": -72989.45756423066,
+   "median_npv_hi": -34264.75403534886,
+   "n_sites": 515,
+   "expected_share_npv_pos": 0.007855339805825243
+  }
+ },
+ "definitions": {
+  "demand": "kwh_2030 per hospital (visitors + catchment), interval = x exp(+-q)",
+  "npv": "fin.evaluate, build 2030, base fleet, 12-year, S1 operator / S2 operator+host / S3 hospital; demand_mult applied globally"
+ }
+}
