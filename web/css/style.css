@@ -53,7 +53,7 @@ button { cursor: pointer; }
 .error button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
 #tooltip { position: absolute; z-index: 20; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; box-shadow: var(--shadow); max-width: 260px; font-size: 13px; }
-#tooltip b { display: block; font: 600 16px/1.2 var(--f-disp); margin-bottom: 3px; }
+#tooltip b { display: block; font: 600 16px/1.3 var(--f-disp); font-family: var(--f-disp), var(--f-ar); margin-bottom: 3px; }
 #tooltip .ar { font-family: var(--f-ar); direction: rtl; color: var(--mute); display: block; }
 #tooltip .row { display: flex; justify-content: space-between; gap: 16px; }
 #tooltip .row span:first-child { color: var(--mute); }
@@ -123,13 +123,13 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--accent); marg
 .kpi { background: var(--panel2); border-radius: var(--r-s); padding: 10px 12px; }
 .kpi span { display: block; font-size: 12px; color: var(--mute); }
 .kpi b { font: 600 24px/1.15 var(--f-disp); font-variant-numeric: lining-nums tabular-nums; }
-.kpi em { font-style: normal; font-size: 12px; color: var(--mute); }
+.kpi em { display: block; font-style: normal; font-size: 12px; color: var(--mute); }
 .h3 { font: 600 17px/1.2 var(--f-disp); margin: 18px 0 8px; }
-.tl { display: grid; grid-template-columns: 38px 1fr 46px; gap: 4px 8px; align-items: center; font-size: 12.5px; }
+.tl { display: grid; grid-template-columns: 38px 1fr 98px; gap: 4px 8px; align-items: center; font-size: 12.5px; }
 .tl .y { color: var(--mute); font-variant-numeric: tabular-nums; }
 .tl .b { height: 18px; background: var(--panel2); border-radius: 4px; position: relative; overflow: hidden; }
 .tl .b i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
-.tl .c { text-align: right; font-variant-numeric: tabular-nums; }
+.tl .c { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .bl { display: grid; grid-template-columns: 112px 1fr 64px; gap: 6px 8px; align-items: center; font-size: 12.5px; }
 .bl .track { height: 16px; position: relative; background: var(--panel2); border-radius: 3px; }
 .bl .track i { position: absolute; top: 0; bottom: 0; }
@@ -140,7 +140,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--accent); marg
 
 /* Hospital card */
 .card-head { position: sticky; top: 0; z-index: 3; background: var(--panel); padding: 8px 0 10px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; border-bottom: 1px solid var(--line); }
-.card-head h2 { margin: 0; font: 600 25px/1.12 var(--f-disp); letter-spacing: -.01em; padding-right: 48px; }
+.card-head h2 { margin: 0; font: 600 25px/1.2 var(--f-disp); font-family: var(--f-disp), var(--f-ar); letter-spacing: -.01em; padding-right: 48px; }
 .card-head .ar { font: 600 20px/1.5 var(--f-ar); direction: rtl; text-align: right; color: var(--mute); margin-top: 2px; }
 .x { position: absolute; right: 8px; top: 2px; width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; font-size: 26px; color: var(--mute); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

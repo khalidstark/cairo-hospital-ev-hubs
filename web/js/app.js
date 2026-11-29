@@ -115,7 +115,7 @@ function npvColor(npv) {
   return mix(R.neutral, npv < 0 ? R.loss : R.gain, 0.25 + 0.75 * t);
 }
 var curMax = 1;
-function radius(h) { return 4 + 17 * Math.sqrt(Math.max(0, h[S.metric]) / curMax); }
+function radius(h) { return 3 + 12 * Math.sqrt(Math.max(0, h[S.metric]) / curMax); }
 
 /* ---------- portfolio ---------- */
 function portfolio() {
@@ -149,7 +149,7 @@ function onHover(info) {
   if (o && info.layer && info.layer.id === 'hospitals') {
     S.hover = o.cid;
     var f = o.fin[S.cse][S.struct];
-    tip.innerHTML = '<b>' + esc(o.name) + '</b>' + (o.name_ar ? '<span class="ar" lang="ar">' + esc(o.name_ar) + '</span>' : '') +
+    tip.innerHTML = '<b dir="auto">' + esc(o.name) + '</b>' + (o.name_ar ? '<span class="ar" lang="ar">' + esc(o.name_ar) + '</span>' : '') +
       '<div class="row"><span>' + METRICS[S.metric] + '</span><span class="num">' + n0(o[S.metric]) + '</span></div>' +
       '<div class="row"><span>NPV, ' + STRUCTS.filter(function (x) { return x.id === S.struct; })[0].name + '</span><span class="num ' + (f.npv < 0 ? 'neg' : 'pos') + '">' + usd(f.npv, true) + '</span></div>' +
       '<div class="row"><span>Click for details</span><span></span></div>';
@@ -207,6 +207,7 @@ function layers() {
     L.push(new deck.SolidPolygonLayer({ id: 'shadow', data: site.shadow, getPolygon: function (d) { return d; }, getFillColor: [0, 0, 0, dark ? 120 : 70], pickable: false }));
     L.push(new deck.SolidPolygonLayer({ id: 'posts', data: site.posts, getPolygon: function (d) { return d; }, extruded: true, getElevation: 4.2, getFillColor: dark ? [150, 160, 166, 255] : [110, 120, 126, 255], pickable: false }));
     L.push(new deck.SolidPolygonLayer({ id: 'canopy', data: site.canopy, getPolygon: function (d) { return d; }, getFillColor: [255, 194, 71, 245], getLineColor: [120, 80, 0, 255], pickable: false }));
+    if (site.label) L.push(new deck.TextLayer({ id: 'canopy-label', data: [site.label], getPosition: function (d) { return d.p; }, getText: function (d) { return d.t; }, getSize: 13, sizeUnits: 'pixels', getColor: dark ? [255, 214, 120, 255] : [120, 70, 0, 255], background: true, getBackgroundColor: dark ? [10, 20, 22, 230] : [255, 255, 255, 235], backgroundPadding: [6, 3], fontFamily: 'Hanken Grotesk, system-ui, sans-serif', fontWeight: 600, getPixelOffset: [0, -34], billboard: true, pickable: false }));
     L.push(new deck.PathLayer({ id: 'canopy-edge', data: site.canopy, getPath: function (d) { return d; }, getColor: [140, 90, 0, 255], getWidth: 0.35, widthUnits: 'meters', pickable: false }));
   }
   return L;
@@ -268,6 +269,10 @@ function buildSite(h) {
     }
     out.illustrative = true;
   }
+  if (out.canopy.length) {
+    var sx = 0, sy = 0, cn = 0; out.canopy.forEach(function (r) { r.forEach(function (q) { sx += q[0]; sy += q[1]; cn++; }); });
+    out.label = { p: [sx / cn, sy / cn, 6], t: 'Solar canopy, ' + n0(kwp) + ' kWp' + (out.illustrative ? ' (illustrative)' : '') };
+  }
   return out;
 }
 
@@ -289,7 +294,7 @@ function select(cid) {
   renderCard(); $('card-body').scrollTop = 0;
   try { history.replaceState(null, '', '#h=' + cid); } catch (e) {}
   site = null; siteFor = null; render();
-  map.flyTo({ center: [h.lon, h.lat], zoom: 16.1, pitch: 58, bearing: -22, padding: mapPad(), duration: 1600, essential: true });
+  map.flyTo({ center: [h.lon, h.lat], zoom: 17, pitch: 58, bearing: -22, padding: mapPad(), duration: 1600, essential: true });
   var go = function () { if (S.sel !== cid) return; site = buildSite(h); siteFor = cid; render(); renderCard(true); };
   if (D.buildings !== undefined && bigP) bigP.then(go); else loadBig().then(go);
 }
@@ -301,10 +306,8 @@ function deselect() {
   overview(true);
 }
 function overview(animate) {
-  var b = new maplibregl.LngLatBounds();
-  H.forEach(function (h) { b.extend([h.lon, h.lat]); });
-  var opts = { padding: mapPad(), pitch: 0, bearing: 0, duration: animate ? 1200 : 0, maxZoom: 11 };
-  map.fitBounds(b, opts);
+  var o = { center: [31.3, 30.03], zoom: isDesk() ? 9.3 : 8.5, pitch: 0, bearing: 0, padding: mapPad() };
+  if (animate) { o.duration = 1200; map.flyTo(o); } else map.jumpTo(o);
 }
 
 /* ---------- card ---------- */
@@ -325,7 +328,7 @@ function renderCard(sitePatched) {
   var fin = ['s1', 's2', 's3'].map(function (s) { return f[s]; });
   var html = '' +
     '<div class="card-head"><button class="x" id="card-x" aria-label="Close hospital card">×</button>' +
-    '<h2>' + esc(h.name) + '</h2>' + (h.name_ar ? '<div class="ar" lang="ar" dir="rtl">' + esc(h.name_ar) + '</div>' : '') +
+    '<h2 dir="auto">' + esc(h.name) + '</h2>' + (h.name_ar ? '<div class="ar" lang="ar" dir="rtl">' + esc(h.name_ar) + '</div>' : '') +
     '<div class="chips">' + flags.join('') + '</div></div>' +
     '<div class="sec"><h3>The site</h3><div class="grid2">' +
     fact('Beds (estimated)', n0(h.beds_est), 'from ' + n0(h.footprint_m2) + ' m2 footprint') +
@@ -388,7 +391,7 @@ function renderControls() {
 }
 function renderLegend() {
   var R = RAMPS[S.theme], g = function (c) { return 'rgb(' + c.join(',') + ')'; };
-  var maxv = curMax, sizes = [0.1, 0.4, 1].map(function (f) { return { d: 2 * (4 + 17 * Math.sqrt(f)), v: maxv * f }; });
+  var maxv = curMax, sizes = [0.1, 0.4, 1].map(function (f) { return { d: 2 * (3 + 12 * Math.sqrt(f)), v: maxv * f }; });
   $('legend').innerHTML = 'Colour is 12-year NPV for the chosen scenario and owner' +
     '<div class="bar" style="background:linear-gradient(90deg,' + g(mix(R.neutral, R.loss, 1)) + ',' + g(R.neutral) + ',' + g(mix(R.neutral, R.gain, 1)) + ')"></div>' +
     '<div class="ends"><span>' + usd(-curScale) + ' or worse</span><span>0</span><span>' + usd(curScale, true) + ' or better</span></div>' +
@@ -413,7 +416,7 @@ function renderPortfolio() {
   p.sel.forEach(function (s) { cnt[s[1]] = (cnt[s[1]] || 0) + 1; cap[s[1]] = (cap[s[1]] || 0) + HBY[s[0]].fin[S.cse].capex * pf.scale; });
   var mc = Math.max.apply(null, YEARS.map(function (y) { return cap[y]; })) || 1;
   tl.innerHTML = empty ? '' : '<h3 class="h3">Rollout by year</h3><div class="tl" role="list">' + YEARS.map(function (y, i) {
-    return '<span class="y">' + y + '</span><div class="b" role="listitem" aria-label="' + y + ': ' + cnt[y] + ' hubs, ' + usd(cap[y]) + '"><i style="width:' + (cap[y] / mc * 100).toFixed(1) + '%;background:' + YCOL[i] + '"></i></div><span class="c">' + (cnt[y] ? cnt[y] + ' · ' + usd(cap[y]) : '') + '</span>';
+    return '<span class="y">' + y + '</span><div class="b" role="listitem" aria-label="' + y + ': ' + cnt[y] + ' hubs, ' + usd(cap[y]) + '"><i style="width:' + (cap[y] / mc * 100).toFixed(1) + '%;background:' + YCOL[i] + '"></i></div><span class="c">' + (cnt[y] ? cnt[y] + ' hubs, ' + usd(cap[y]) : '') + '</span>';
   }).join('') + '</div><p class="note">Hubs built and capex per year. Capex is spread pro rata from each site\'s modelled capex.</p>';
   // baselines
   var base = D.portfolio[S.cse].baselines || {}, rows = [], m8 = D.portfolio[S.cse]['v_' + S.struct + '|8'];
@@ -435,7 +438,7 @@ function bindSearch() {
     var s = q.value.trim().toLowerCase();
     if (!s) { close(); return; }
     items = H.filter(function (h) { return h.name.toLowerCase().indexOf(s) >= 0 || (h.name_ar || '').indexOf(q.value.trim()) >= 0; }).sort(function (a, b) { return b.kwh_2030 - a.kwh_2030; }).slice(0, 8);
-    ul.innerHTML = items.length ? items.map(function (h, i) { return '<li role="option" id="qo' + i + '" data-cid="' + h.cid + '">' + '<span>' + esc(h.name) + '</span><span class="ar" lang="ar">' + esc(h.name_ar || '') + '</span></li>'; }).join('') : '<li role="option" aria-disabled="true">No match</li>';
+    ul.innerHTML = items.length ? items.map(function (h, i) { return '<li role="option" id="qo' + i + '" data-cid="' + h.cid + '">' + '<span dir="auto">' + esc(h.name) + '</span><span class="ar" lang="ar">' + esc(h.name_ar || '') + '</span></li>'; }).join('') : '<li role="option" aria-disabled="true">No match</li>';
     ul.hidden = false; q.setAttribute('aria-expanded', 'true'); idx = -1;
   }
   function pick(i) { if (items[i]) { select(items[i].cid); q.value = ''; close(); q.blur(); } }

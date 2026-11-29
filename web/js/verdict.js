@@ -94,7 +94,7 @@ function render(el, ctx) {
   var be = sens.breakeven[st];
   var html = '<div class="v-hero"><div><h2>On today’s numbers, no hospital EV hub pays for itself.</h2></div>' +
     '<div class="v-count" aria-label="Hospitals with positive 12-year NPV, by scenario">' + counts.map(function (c) {
-      return '<div><em>' + CASELBL[c.c] + '</em><b class="' + (c.per[['s1', 's2', 's3'].indexOf(st)] ? 'pos' : 'neg') + '">' + c.per[['s1', 's2', 's3'].indexOf(st)] + '</b><span>of ' + H.length + ' in positive NPV, ' + st.toUpperCase() + '<br>All structures: ' + c.per.join(' / ') + '</span></div>';
+      return '<div><em>' + CASELBL[c.c] + '</em><b class="' + (c.per[['s1', 's2', 's3'].indexOf(st)] ? 'pos' : 'neg') + '">' + c.per[['s1', 's2', 's3'].indexOf(st)] + '</b><span>of ' + H.length + ' have positive NPV under ' + st.toUpperCase() + '<br>S1 ' + c.per[0] + ', S2 ' + c.per[1] + ', S3 ' + c.per[2] + '</span></div>';
     }).join('') + '</div></div>';
   html += '<ol class="bul" aria-label="Verdict">' + meta.verdict.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ol>';
 
