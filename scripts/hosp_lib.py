@@ -18,8 +18,8 @@ A=dict(
  ev_skew=1.5,                   # [A] hospital visitors/staff over-index on EV ownership vs fleet average
  p_charge=0.5, kwh_session=12.0,# [A] share of EV arrivals that plug in; kWh per session
  pub_kwh_ev=2.2,                # [S] public-charging kWh/EV/day
- capture_cap=0.5,               # [A] max share of catchment public demand a hospital hub can win
- stations_growth=3.0,           # [A] existing station count multiplies by 3 by 2030
+ n_st0=457, st_elas=0.6,        # [S/V] mapped stations in Greater Cairo (TomTom+OSM); [A] station build-out grows as fleet^0.6
+ pop_ref=622000, attract=1.0,   # [A] median 3 km population around hospitals = reference site; attractiveness multiplier of a hospital hub vs average station
  pop_total=20.9e6,              # [V] WorldPop 2020 in bbox
  capex_ac=1500, capex_dc60=18000, capex_dc90=26000, # [S/A] USD installed
  capex_kwp_canopy=850, capex_kwp_roof=550,   # [S] canopy 850; roof [A]
@@ -32,7 +32,8 @@ A=dict(
  mgmt_fee=0.15,                 # structure 3: operator fee as share of charging gross revenue
  tariff_growth=0.0,             # real-USD drift of EGP tariffs (0 = tariffs indexed to FX)
  fx_shock=1.0,                  # EGP depreciation multiplier applied to EGP revenue with tariffs unchanged
- capex_mult=1.0, demand_mult=1.0, util_mult=1.0,
+ capex_mult=1.0, demand_mult=1.0, price_mult=1.0, cover=0.5,   # cover = share of parking bays under canopy (0 = chargers only)
+
  mult={2026:1.6,2027:2.4,2028:3.6,2029:5.2,2030:7.5,2031:9.4,2032:11.7,2033:14.6,2034:18.3,2035:22.9,2036:28.6,2037:33.0,2038:37.0,2039:40.0,2040:43.0,2041:46.0,2042:48.0,2043:50.0,2044:52.0},
 )
 SCEN={"low":0.5,"base":1.0,"high":2.0}  # multiplier on (mult-1) growth
@@ -65,10 +66,12 @@ def hub_demand(H,year,scen="base",P=A):
     pat,staff=visits(H,P); veh=pat+staff
     sh=ev_share(year,scen,P)*P["ev_skew"]*P["demand_mult"]
     evs=veh*sh; sess=evs*P["p_charge"]; kwh_vis=sess*P["kwh_session"]
-    fleet_cat=ev_fleet(year,scen,P)*H.pop_3km/P["pop_total"]
-    n_st=(H.ev_chargers_3km+1)*(1+(P["stations_growth"]-1)*min(1,(year-2026)/4))
-    cap=np.minimum(P["capture_cap"],1.0/n_st)
-    kwh_pub=fleet_cat*P["pub_kwh_ev"]*cap*P["demand_mult"]
+    m=ev_fleet(year,scen,P)/P["ev_now"]
+    D_total=ev_fleet(year,scen,P)*P["pub_kwh_ev"]
+    S_Y=P["n_st0"]*max(1.0,m)**P["st_elas"]
+    f=np.clip(H.pop_3km/P["pop_ref"],0.2,2.5)
+    comp=np.clip(9.0/(H.ev_chargers_3km+1),0.6,1.6)
+    kwh_pub=D_total/S_Y*f*comp*P["attract"]*P["demand_mult"]
     return dict(evs=evs,sess=sess,kwh_vis=kwh_vis,kwh_pub=kwh_pub,kwh=kwh_vis+kwh_pub)
 def design(kwh_day,sess_day,P=A):
     """charger design for a design-year demand. AC for dwell-time energy, DC for public. returns n_ac,n_dc, kw_dc, capex_chargers"""

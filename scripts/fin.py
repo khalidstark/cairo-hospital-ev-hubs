@@ -15,8 +15,8 @@ def coincident(kwp,L):
     return out
 def spaces(H,P=A):
     return np.maximum(H.parking_surface_m2.values/25.0, H.beds_est.values*0.5)
-def canopy_kwp(H,P=A,cover=0.5,kwp_bay=2.2,cap=1000):
-    return np.minimum(spaces(H,P)*cover*kwp_bay,cap)
+def canopy_kwp(H,P=A,kwp_bay=2.2,cap=1000):
+    return np.minimum(spaces(H,P)*P.get('cover',0.5)*kwp_bay,cap)
 def evaluate(H,y,scen="base",P=A,design_ahead=4,horizon=None):
     """cash flows for build year y (operations start y+1). returns DataFrame with capex, npv per party & structure, payback, irr. NPVs in USD discounted to build year."""
     n=len(H); T=horizon or P["years"]
@@ -30,7 +30,7 @@ def evaluate(H,y,scen="base",P=A,design_ahead=4,horizon=None):
     cx_chg=capex_chargers(n_ac,n_dc,P)+conn*P["capex_mult"]
     cx_pv=kwp*P["capex_kwp_canopy"]*P["capex_mult"]
     fx=P["fx"]*P["fx_shock"]
-    pr_ac,pr_dc=P["retail_ac"],P["retail_dc"]; rev_per_kwh=(0.65*pr_ac+0.35*pr_dc)/fx
+    pr_ac,pr_dc=P["retail_ac"]*P["price_mult"],P["retail_dc"]*P["price_mult"]; rev_per_kwh=(0.65*pr_ac+0.35*pr_dc)/fx
     sup=P["ev_supply"]/fx; hostt=P["host_tariff"]/fx
     R={k:np.zeros((T+1,n)) for k in("op1","host2","op2","host3","op3","evgross","evkwh","pvkwh")}
     for t in range(1,T+1):
