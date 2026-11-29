@@ -51,7 +51,7 @@ Under the middle `upside` case (fast adoption only, capex as modelled) only S2 (
 The sibling flagged resale as the largest uncertainty; **it remains open** for S2/S3 and is cleanly resolved only for S1 via a licensed operator.
 
 ## Challenging the idea (why it may not be viable)
-- Demand is modelled from a national fleet of ~11,000 EVs; no observed utilisation exists in this repo and mapped stations average ~85 kWh/day. Hospitals do not add captive demand.
+- Demand is modelled from a national fleet of ~11,000 EVs; no observed utilisation exists in this repo and the sibling models mapped stations at ~85 kWh/day (modelled, not observed); the system average here is 53. Hospitals do not add captive demand.
 - Visitors are 12% of energy. A "hospital EV hub" is mostly a good neighbourhood charging site that happens to sit in a hospital carpark.
 - Bed counts are footprint estimates (+-50%); parking is largely unmapped; hospital tariffs, loads and a hospital's willingness to host are unverified.
 - FX: with tariffs fixed in EGP and EGP at 70 per USD, NPV falls by USD 22-28 k per site on the top-50.
