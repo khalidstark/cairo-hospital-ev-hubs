@@ -20,7 +20,7 @@ meta=dict(
  assumptions={k:v for k,v in A.items() if not isinstance(v,dict)},
  verdict=["EV-led hospital hubs do not pay in the base case under any of the three structures: the best portfolio NPV is zero because no site clears 12 years at 14% (operator) or 10% (host).",
           "Break-even needs about 820 kWh/day per hub with chargers only (about 1,430 with a 100 kWp canopy at USD 850/kWp); the median modelled hospital reaches 240 kWh/day by 2035.",
-          "Hospital visitors are only ~7% of modelled kWh; the hub sells to the catchment public, so a hospital is a host site (parking, grid, security), not a captive customer.",
+          "Hospital visitors are only ~12% of modelled kWh; the hub sells to the catchment public, so a hospital is a host site (parking, grid, security), not a captive customer.",
           "The canopy is the weakest asset (USD 850/kWp loses at every tested hospital tariff over 12 years); rooftop PV at ~USD 550/kWp is positive over 25 years at EGP 2.79/kWh.",
           "A hub becomes investable when three things coincide: EV adoption on the high path, slower station build-out, and capex about 30% lower; then host-financed canopy (S2) is the best structure."]
 )

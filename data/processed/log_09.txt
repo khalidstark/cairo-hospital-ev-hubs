@@ -1,0 +1,18 @@
+base v_s1 2.0 0 0.0 0.0 gap 0.0
+base v_s1 4.0 0 0.0 0.0 gap 0.0
+base v_s1 8.0 0 0.0 0.0 gap 0.0
+base v_s1 16.0 0 0.0 0.0 gap 0.0
+base v_s2 2.0 0 0.0 0.0 gap 0.0
+base v_s2 4.0 0 0.0 0.0 gap 0.0
+base v_s2 8.0 0 0.0 0.0 gap 0.0
+base v_s2 16.0 0 0.0 0.0 gap 0.0
+base v_s3 2.0 0 0.0 0.0 gap 0.0
+base v_s3 4.0 0 0.0 0.0 gap 0.0
+base v_s3 8.0 0 0.0 0.0 gap 0.0
+base v_s3 16.0 0 0.0 0.0 gap 0.0
+base cov 4.0 32 11997 -2.13
+base cov 8.0 67 15847 -3.88
+upside v_s1 2.0 8 0.04 1.88 gap 0.0
+upside v_s1 4.0 8 0.04 1.88 gap 0.0
+upside v_s1 8.0 8 0.04 1.88 gap 0.0
+upside v_s1 16.0 8 0.04 1.88 gap 0.0

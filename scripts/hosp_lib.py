@@ -8,7 +8,7 @@ A=dict(
  host_tariff=2.79,              # [unverified snippet] top commercial bracket 279 piasters (Egypt Independent) after ~+20% Apr 2026
  ppa_disc=0.85,                 # [A] canopy PPA price = 85% of host marginal tariff
  gfa_per_bed=150.0, floors=4.0, # [A] GFA per bed m2, calibrated so median est/reported = 1.0 on 4 anchor hospitals; default floors 4 (Overture gives floors for <1% of buildings)
- kwh_m2=200.0,                  # [A] hospital electricity use kWh/m2/yr (typical hot-climate range 150-350)
+ kwh_m2=135.0,                  # [A] hospital electricity use kWh/m2/yr (calibrated to Shefaa Al Orman hospital: 1.3 MWp = ~38% of use => ~20 MWh/bed/yr = 135 kWh/m2 at 150 m2/bed)
  persons_bed_out=1.0,           # [V-ratio] outpatient+ER visits per bed per day: Ain Shams 739,048/yr / 2,300 beds / 365 = 0.88
  persons_bed_vis=1.5, staff_bed=2.0, # [A] inpatient visitors and on-site staff per bed per day
  car_share_pat=0.40, occ_pat=2.2, car_share_staff=0.25, # [A] mode share, occupancy
@@ -38,7 +38,7 @@ A=dict(
 )
 SCEN={"low":0.5,"base":1.0,"high":2.0}  # multiplier on (mult-1) growth
 def ev_fleet(year,scen="base",P=A):
-    m=P["mult"][year]; m=1+(m-1)*SCEN[scen] if scen!="base" else m
+    m=P["mult"][year]; m26=P["mult"][2026]; m=m26+(m-m26)*SCEN[scen]   # scenario scales growth relative to the 2026 fleet
     return P["ev_now"]/P["mult"][2026]*m
 def ev_share(year,scen="base",P=A):
     return min(ev_fleet(year,scen,P)/ (P["veh_total"]*(1+0.04*(year-2026))),0.30)   # fleet grows 4%/yr [A]

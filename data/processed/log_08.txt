@@ -1,0 +1,25 @@
+    beds  kwp  ev_kwh_day_2032                         tariff  batt_kwh  annual_cost_usd  saving_usd  capex_usd  payback_y
+0    200  110              212            flat EV supply 2.74         0           200159           0          0        NaN
+1    200  110              212            flat EV supply 2.74       100           200159           0      25000        NaN
+2    200  110              212            flat EV supply 2.74       250           200159           0      62500        NaN
+3    200  110              212            flat EV supply 2.74       500           200159           0     125000        NaN
+4    200  110              212  illustrative ToU 0.6/1.0/1.6x         0           200792           0          0        NaN
+5    200  110              212  illustrative ToU 0.6/1.0/1.6x       100           199771        1021      25000       24.5
+6    200  110              212  illustrative ToU 0.6/1.0/1.6x       250           198430        2362      62500       26.5
+7    200  110              212  illustrative ToU 0.6/1.0/1.6x       500           196610        4182     125000       29.9
+8    400  220              237            flat EV supply 2.74         0           396848           0          0        NaN
+9    400  220              237            flat EV supply 2.74       100           396848           0      25000        NaN
+10   400  220              237            flat EV supply 2.74       250           396848           0      62500        NaN
+11   400  220              237            flat EV supply 2.74       500           396848           0     125000        NaN
+12   400  220              237  illustrative ToU 0.6/1.0/1.6x         0           397667           0          0        NaN
+13   400  220              237  illustrative ToU 0.6/1.0/1.6x       100           396521        1146      25000       21.8
+14   400  220              237  illustrative ToU 0.6/1.0/1.6x       250           395179        2488      62500       25.1
+15   400  220              237  illustrative ToU 0.6/1.0/1.6x       500           392943        4724     125000       26.5
+16  1000  550              312            flat EV supply 2.74         0           986914           0          0        NaN
+17  1000  550              312            flat EV supply 2.74       100           986914           0      25000        NaN
+18  1000  550              312            flat EV supply 2.74       250           986914           0      62500        NaN
+19  1000  550              312            flat EV supply 2.74       500           986914           0     125000        NaN
+20  1000  550              312  illustrative ToU 0.6/1.0/1.6x         0           988293           0          0        NaN
+21  1000  550              312  illustrative ToU 0.6/1.0/1.6x       100           987002        1291      25000       19.4
+22  1000  550              312  illustrative ToU 0.6/1.0/1.6x       250           985427        2866      62500       21.8
+23  1000  550              312  illustrative ToU 0.6/1.0/1.6x       500           983190        5103     125000       24.5
