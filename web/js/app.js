@@ -522,6 +522,13 @@ function boot() {
     refresh(); overview(false);
     $('loading').hidden = true;
     loadBig();
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('case') && D.hospitals.features[0].properties.fin[q.get('case')]) setCase(q.get('case'));
+      if (/^s[123]$/.test(q.get('struct') || '')) setStruct(q.get('struct'));
+      if (q.get('tab') === 'portfolio' || q.get('tab') === 'explore') setTab(q.get('tab'));
+      if (q.get('view') === 'verdict' || q.get('view') === 'map') setView(q.get('view'));
+    } catch (e) {}
     var m = /#h=(\d+)/.exec(location.hash); if (m && HBY[+m[1]]) select(+m[1]);
     if (D.optFailed && D.optFailed.length) console.warn('Optional layers missing:', D.optFailed);
     window.__app = { S: S, select: select, setCase: setCase, setStruct: setStruct, map: map, H: H, D: D };

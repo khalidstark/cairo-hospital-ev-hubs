@@ -15,11 +15,11 @@ pv=pd.DataFrame(S["pv_standalone"]); g=lambda cap,life:float(pv[(pv.capex_usd_kw
 best_base=max(v.get("npv") or 0 for k,v in M["base"]["budgets"].items() if not k.startswith("cov"))
 src=C.spaces_src.value_counts().to_dict(); fs=C.floors_src.value_counts().to_dict()
 verdict=[
- (f"In the base case {pos_any['base']} of {n} candidate hospitals have a positive 12-year NPV under any of the three structures in any build year 2026-2034 (operator 14%, host 10%); the best portfolio NPV the optimiser finds is USD {best_base/1e6:.2f} M."),
+ (f"In the base case {pos_any['base']} of {n} candidate hospitals have a positive 12-year NPV under any of the three structures in any build year 2026-2034 (operator 14%, host 10%); the portfolio optimiser therefore builds {'no hub' if best_base<=0 else 'hubs worth USD %.2f M'%(best_base/1e6)} at any budget." + (f" Without a canopy, {M['chargers_only_base']['budgets']['v_s2|8']['n']} hubs are marginally positive under S2 (USD {M['chargers_only_base']['budgets']['v_s2|8']['npv']/1e6:+.2f} M in total)." if M['chargers_only_base']['budgets']['v_s2|8']['n'] else "")),
  (f"A standard 4 AC + 2 DC hub needs about {be_c:,} kWh/day to break even with chargers only (about {be_k:,} with a 100 kWp canopy at USD {A['capex_kwp_canopy']}/kWp); the median modelled hospital reaches {med30} kWh/day in 2030 and {med35} in 2035. All demand is modelled, not measured."),
  (f"Hospital visitors and staff are about {vis*100:.0f}% of modelled kWh in 2030; the hub sells to the catchment public, so a hospital is a host site (parking, grid, security), not a captive customer."),
  (f"Canopy PV at USD {A['capex_kwp_canopy']}/kWp (assumed price) is worth USD {g(850,25):+,.0f} per kWp over 25 years at 10% and the EGP {A['host_tariff']} tariff; rooftop PV at an assumed USD {A['capex_kwp_roof']}/kWp is worth USD {g(550,25):+,.0f}. Neither price is a quote."),
- (f"With faster EV adoption and slower station build-out {pos_any['upside']} hospitals turn positive; with capex also 30% lower, {pos_any['upside_cheap']}. These are scenario assumptions, not forecasts.")]
+ (f"With faster EV adoption and slower station build-out {pos_any['upside']} hospitals turn positive under at least one structure and build year; with capex also 30% lower, {pos_any['upside_cheap']}. These are scenario assumptions, not forecasts.")]
 meta=dict(
  title="Hospital EV Hubs, Greater Cairo",
  universe=dict(osm_hospital_campuses=int((H.src=="OSM").sum()),overture_added=int((H.src=="Overture").sum()),candidates=n,

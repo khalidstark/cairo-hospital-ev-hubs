@@ -15,7 +15,7 @@ A=dict(
  persons_bed_vis=1.5, staff_bed=2.0, # [A] inpatient visitors and on-site staff per bed per day
  car_share_pat=0.40, occ_pat=2.2, car_share_staff=0.25, # [A] mode share, occupancy
  dwell_pat=2.0, dwell_staff=8.0,# [A] hours
- veh_total=4.5e6,               # [A] licensed vehicles Greater Cairo (Cairo 25.7% of 11.05M = 2.84M [V, CAPMAS] + Giza + Qalyubia assumed)
+ veh_total=4.5e6,               # [A] licensed vehicles Greater Cairo (Cairo 25.7% of 11.05M = 2.84M [R, CAPMAS via Scenenow] + Giza + Qalyubia assumed)
  ev_now=11100,                  # [R x A] Greater Cairo EV stock at end-2025 = 60% (assumed share) of 18,500 EVs licensed 2021-25 (Majalla). Fleet(year) = ev_now x mult[year]: 2026 = 17,760 (modelled)
  ev_skew=1.5,                   # [A] hospital visitors/staff over-index on EV ownership vs fleet average
  p_charge=0.5, kwh_session=12.0,# [A] share of EV arrivals that plug in; kWh per session
@@ -24,19 +24,20 @@ A=dict(
  bay_m2=25.0, bays_per_bed=0.5, # [A] m2 of surface parking per bay; parking bays per estimated bed where no parking is mapped or measured
  pop_ref=622000, attract=1.0,   # [A] median 3 km population around hospitals = reference site; attractiveness multiplier of a hospital hub vs average station
  pop_total=20.9e6,              # [V] WorldPop 2020 in bbox
- capex_ac=1500, capex_dc60=18000, capex_dc90=26000, # [S/A] USD installed
- capex_kwp_canopy=850, capex_kwp_roof=550,   # [S] canopy 850; roof [A]
- capex_kwh=250,                 # [S]
- conn_fixed=8000, conn_per_m=4.0, xfmr_per_kw=60,
- opex_chg=0.025, opex_pv=0.015, # share of capex per year
- fee_pct=0.05,                  # payment/OCPP fees
- disc_op=0.14, disc_host=0.10, years=12, deg=0.005,
+ capex_ac=1500, capex_dc60=18000, capex_dc90=26000, # [A] USD installed; no Egyptian price found
+ capex_kwp_canopy=850, capex_kwp_roof=550,   # [A] both; published figures conflict about 4x
+ capex_kwh=250,                 # [A]
+ conn_fixed=8000, conn_per_m=4.0, xfmr_per_kw=60,   # [A]
+ opex_chg=0.025, opex_pv=0.015, # [A] share of capex per year
+ fee_pct=0.05,                  # [A] payment/OCPP fees
+ disc_op=0.14, disc_host=0.10, years=12, deg=0.005,   # [A]
  host_share=0.10,               # share of operator gross margin paid to host (structure 1)
  mgmt_fee=0.15,                 # structure 3: operator fee as share of charging gross revenue
  tariff_growth=0.0,             # real-USD drift of EGP tariffs (0 = tariffs indexed to FX)
  fx_shock=1.0,                  # EGP depreciation multiplier applied to EGP revenue with tariffs unchanged
  capex_mult=1.0, demand_mult=1.0, price_mult=1.0, cover=0.5,   # cover = share of parking bays under canopy (0 = chargers only)
 
+ # [A] fleet multiplier on the end-2025 stock (about 40% yearly sales growth), same table as cairo-solar-ev-hubs
  mult={2026:1.6,2027:2.4,2028:3.6,2029:5.2,2030:7.5,2031:9.4,2032:11.7,2033:14.6,2034:18.3,2035:22.9,2036:28.6,2037:33.0,2038:37.0,2039:40.0,2040:43.0,2041:46.0,2042:48.0,2043:50.0,2044:52.0},
 )
 SCEN={"low":0.5,"base":1.0,"high":2.0}  # multiplier on (mult-1) growth
