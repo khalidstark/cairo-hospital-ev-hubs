@@ -10,7 +10,7 @@ import numpy as np, pandas as pd, geopandas as gpd
 from hosp_lib import *; import fin; import hourly_demand as hd
 warnings.filterwarnings("ignore")
 P = "data/processed/"
-src = "pop_api" if hd.POP.available() else "fallback_assumption"; print("hourly profile source:", src)
+src = "population_surface" if hd.POP.available() else "fallback_assumption"; print("hourly profile source:", src)
 G0 = gpd.read_parquet(P + "hospitals_master.parquet"); H = pd.DataFrame(G0[G0.candidate].drop(columns="geometry")).reset_index(drop=True)
 n = len(H)
 import hourly_fin as hf
@@ -62,20 +62,21 @@ def be_sized(designer):
         if v >= 0: return float(L), int(na), int(nd), float(c)
     return None
 def des_var(variant, vs):
-    return lambda L: hf.design_for(variant, vs, L)
+    lab, C_ = hf.context(H); hf.CTX_C = C_; cl = int(np.bincount(lab).argmax())
+    return lambda L: hf.design_for(variant, vs, L, cl)
 be = {"standard_hub_4AC_2DC_fixed": float(be_fixed(4, 2)), "queue_sized_flat_F": be_sized(lambda L: design(L, 0)),
       "queue_sized_flat_FQ_mtmc": be_sized(des_var("FQ", 0.12)), "queue_sized_hourly_H_vis12pct": be_sized(des_var("H", 0.12)), "queue_sized_hourly_Hs_vis12pct": be_sized(des_var("Hs", 0.12))}
 res["break_even_kwh_day_chargers_only_op14"] = be; print(json.dumps(be))
 res["feasibility_standard_hub"] = dict(max_kwh_day_4AC_2DC_queue_ok_F=float(max(L for L in np.arange(10, 3000, 10.0) if design(L, 0) == (4, 2) or (design(L, 0)[0] <= 4 and design(L, 0)[1] <= 2))),
                                        max_kwh_day_4AC_2DC_queue_ok_FQ=float(min(hd.max_daily_kwh(hd.erlang_peak_shape(0.12), 4, **AC), hd.max_daily_kwh(hd.erlang_peak_shape(0.08), 2, **DC))),
-                                       max_kwh_day_4AC_2DC_queue_ok_H=float(min(hd.max_daily_kwh(hd.shape_for(0.12)[0], 4, **AC), hd.max_daily_kwh(hd.shape_for(0.12)[0], 2, **DC))))
+                                       max_kwh_day_4AC_2DC_queue_ok_H=float(min(hd.max_daily_kwh(hf.mix(0.12, hf.context(H)[1][int(np.bincount(hf.context(H)[0]).argmax())]), 4, **AC), hd.max_daily_kwh(hf.mix(0.12, hf.context(H)[1][int(np.bincount(hf.context(H)[0]).argmax())]), 2, **DC))))
 print(res["feasibility_standard_hub"])
 # ---- battery LP vs hourly profile (archetypes; flat EV supply and illustrative TOU)
 pvh = fin.PVH; price_flat = np.full(24, A["ev_supply"]); price_tou = np.array([0.6] * 6 + [1.0] * 12 + [1.6] * 4 + [1.0] * 2) * A["ev_supply"]; bl = {}
 for beds in (200, 400, 1000):
     Hx = H.iloc[:1].copy(); Hx["beds_est"] = beds; Hx["pop_3km"] = H.pop_3km.median(); Hx["ev_chargers_3km"] = H.ev_chargers_3km.median(); dm = hub_demand(Hx, 2032)
     L = float(dm["kwh"].iloc[0]); vs = float(dm["kwh_vis"].iloc[0] / dm["kwh"].iloc[0]); kwp = float(fin.canopy_kwp(pd.DataFrame(dict(beds_est=[beds], parking_surface_m2=[0.0])))[0]); hk = np.full(24, beds * 150 * A["kwh_m2"] / 8760)
-    for nm, shp in (("shared_EV_SHAPE", fin.EV_SHAPE), ("hourly_hospital", hd.shape_for(vs)[0])):
+    for nm, shp in (("shared_EV_SHAPE", fin.EV_SHAPE), ("hourly_hospital", hf.mix(vs, hf.context(H)[1][int(np.bincount(hf.context(H)[0]).argmax())]))):
         for tn, pr in (("flat 2.74", price_flat), ("illustrative TOU", price_tou)):
             sav = hd.battery_value(pvh, kwp, 250, L, shp, hk, pr, days=range(0, 365, 15)) / A["fx"]
             bl[f"{beds}beds|{nm}|{tn}"] = dict(ev_kwh_day=round(L), kwp=round(kwp), saving_usd_yr=float(sav), payback_yr=float(250 * A["capex_kwh"] / sav) if sav > 1 else None)

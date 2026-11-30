@@ -1,5 +1,5 @@
 {
- "profile_source": "fallback_assumption",
+ "profile_source": "population_surface",
  "validation_flat_peak_shapes": {
   "msg": "M(t)/M/c with a single-peak flat shape vs original stationary Erlang C: max daily kWh for 2 DC / 6 AC",
   "orig_2dc": 1636.2723214285718,
@@ -37,32 +37,32 @@
    "top50_mean_npv_s2": -56427.51910736636
   },
   "H": {
-   "mean_n_ac": 3.933980582524272,
-   "mean_n_dc": 1.2310679611650486,
-   "mean_capex": 159857.75668630755,
-   "mean_capex_chg": 50322.50531921427,
-   "mean_npv_s1": -92263.00960016897,
-   "mean_npv_s2": -66575.03397125317,
-   "median_npv_s1": -80772.98738918189,
-   "best_npv_s1": -43601.67425297652,
+   "mean_n_ac": 4.2407766990291265,
+   "mean_n_dc": 1.3184466019417476,
+   "mean_capex": 162250.5333853367,
+   "mean_capex_chg": 52715.2820182434,
+   "mean_npv_s1": -94966.64704964469,
+   "mean_npv_s2": -69347.96233065799,
+   "median_npv_s1": -82544.67205641234,
+   "best_npv_s1": -51071.64215705426,
    "n_npv_s1_pos": 0,
    "median_kwh_day_y5": 236.31250945831417,
-   "top50_mean_npv_s1": -80549.24148143374,
-   "top50_mean_npv_s2": -56436.173797624506
+   "top50_mean_npv_s1": -82207.03203885742,
+   "top50_mean_npv_s2": -58137.20209978773
   },
   "Hs": {
-   "mean_n_ac": 4.749514563106796,
-   "mean_n_dc": 1.2310679611650486,
-   "mean_capex": 161619.3100843658,
-   "mean_capex_chg": 52084.05871727253,
-   "mean_npv_s1": -94273.83566891892,
-   "mean_npv_s2": -68585.86004000311,
-   "median_npv_s1": -82016.16657302373,
-   "best_npv_s1": -46067.33002775326,
+   "mean_n_ac": 4.798058252427184,
+   "mean_n_dc": 1.3184466019417476,
+   "mean_capex": 163454.26154067653,
+   "mean_capex_chg": 53919.01017358321,
+   "mean_npv_s1": -96340.71152995717,
+   "mean_npv_s2": -70722.02681097046,
+   "median_npv_s1": -83791.88669057484,
+   "best_npv_s1": -51071.64215705426,
    "n_npv_s1_pos": 0,
    "median_kwh_day_y5": 236.31250945831417,
-   "top50_mean_npv_s1": -85086.04810702294,
-   "top50_mean_npv_s2": -60972.9804232137
+   "top50_mean_npv_s1": -85412.38454606717,
+   "top50_mean_npv_s2": -61342.554606997495
   },
   "rank_F_vs_FQ_npv_s1": {
    "spearman": 0.8836067201228548,
@@ -77,40 +77,40 @@
    "top50_overlap": 24
   },
   "rank_F_vs_H_npv_s1": {
-   "spearman": 0.9254035789934224,
-   "top10_overlap": 4,
-   "top25_overlap": 16,
-   "top50_overlap": 33
-  },
-  "rank_F_vs_H_npv_s2": {
-   "spearman": 0.8567973025329167,
-   "top10_overlap": 3,
-   "top25_overlap": 13,
-   "top50_overlap": 32
-  },
-  "rank_F_vs_Hs_npv_s1": {
-   "spearman": 0.9396563857068683,
-   "top10_overlap": 5,
-   "top25_overlap": 18,
-   "top50_overlap": 37
-  },
-  "rank_F_vs_Hs_npv_s2": {
-   "spearman": 0.8840322845623952,
-   "top10_overlap": 4,
-   "top25_overlap": 14,
-   "top50_overlap": 36
-  },
-  "rank_FQ_vs_H_npv_s1": {
-   "spearman": 0.9628534253808249,
-   "top10_overlap": 5,
-   "top25_overlap": 17,
+   "spearman": 0.9684598239582941,
+   "top10_overlap": 6,
+   "top25_overlap": 19,
    "top50_overlap": 40
   },
+  "rank_F_vs_H_npv_s2": {
+   "spearman": 0.9331878765090013,
+   "top10_overlap": 6,
+   "top25_overlap": 17,
+   "top50_overlap": 39
+  },
+  "rank_F_vs_Hs_npv_s1": {
+   "spearman": 0.9776330921157247,
+   "top10_overlap": 7,
+   "top25_overlap": 20,
+   "top50_overlap": 44
+  },
+  "rank_F_vs_Hs_npv_s2": {
+   "spearman": 0.9518358396595485,
+   "top10_overlap": 8,
+   "top25_overlap": 19,
+   "top50_overlap": 43
+  },
+  "rank_FQ_vs_H_npv_s1": {
+   "spearman": 0.9090370945650923,
+   "top10_overlap": 2,
+   "top25_overlap": 12,
+   "top50_overlap": 32
+  },
   "rank_FQ_vs_H_npv_s2": {
-   "spearman": 0.9335195250967933,
-   "top10_overlap": 5,
-   "top25_overlap": 14,
-   "top50_overlap": 36
+   "spearman": 0.8344078161884925,
+   "top10_overlap": 0,
+   "top25_overlap": 9,
+   "top50_overlap": 26
   }
  },
  "upside_cheap_2030_build": {
@@ -127,16 +127,16 @@
    "mean_capex": 126547.25686488132
   },
   "H": {
-   "share_s1_pos": 0.34951456310679613,
-   "share_s2_pos": 0.5689320388349515,
-   "mean_npv_s2": 19494.07086918971,
-   "mean_capex": 128163.48210759976
+   "share_s1_pos": 0.3262135922330097,
+   "share_s2_pos": 0.537864077669903,
+   "mean_npv_s2": 17447.469148791264,
+   "mean_capex": 130772.04909789102
   },
   "Hs": {
-   "share_s1_pos": 0.3087378640776699,
-   "share_s2_pos": 0.5320388349514563,
-   "mean_npv_s2": 17334.5857117995,
-   "mean_capex": 131545.6646318716
+   "share_s1_pos": 0.2970873786407767,
+   "share_s2_pos": 0.5203883495145631,
+   "mean_npv_s2": 15481.282472734703,
+   "mean_capex": 133255.83938915315
   }
  },
  "break_even_kwh_day_chargers_only_op14": {
@@ -154,22 +154,22 @@
    71360.0
   ],
   "queue_sized_hourly_H_vis12pct": [
-   1050.0,
-   11,
+   1080.0,
+   12,
    2,
-   71360.0
+   73520.0
   ],
   "queue_sized_hourly_Hs_vis12pct": [
-   1170.0,
-   15,
+   1200.0,
+   16,
    2,
-   80000.0
+   82160.0
   ]
  },
  "feasibility_standard_hub": {
   "max_kwh_day_4AC_2DC_queue_ok_F": 160.0,
   "max_kwh_day_4AC_2DC_queue_ok_FQ": 316.7307692307692,
-  "max_kwh_day_4AC_2DC_queue_ok_H": 310.6730769230769
+  "max_kwh_day_4AC_2DC_queue_ok_H": 282.1153846153846
  },
  "battery_lp_hourly": {
   "200beds|shared_EV_SHAPE|flat 2.74": {
@@ -217,8 +217,8 @@
   "400beds|hourly_hospital|illustrative TOU": {
    "ev_kwh_day": 237,
    "kwp": 220,
-   "saving_usd_yr": 4110.383520284505,
-   "payback_yr": 15.205393776898461
+   "saving_usd_yr": 4110.38352028444,
+   "payback_yr": 15.2053937768987
   },
   "1000beds|shared_EV_SHAPE|flat 2.74": {
    "ev_kwh_day": 312,
@@ -241,8 +241,8 @@
   "1000beds|hourly_hospital|illustrative TOU": {
    "ev_kwh_day": 312,
    "kwp": 550,
-   "saving_usd_yr": 4110.383520284568,
-   "payback_yr": 15.205393776898228
+   "saving_usd_yr": 4110.38352028444,
+   "payback_yr": 15.2053937768987
   }
  }
 }
