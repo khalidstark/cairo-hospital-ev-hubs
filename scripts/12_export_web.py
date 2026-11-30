@@ -26,8 +26,9 @@ for i,r in G.iterrows():
         cid=int(r.cid),name=r["name"],name_ar=r["name_ar"],src=r["src"],osm_ids=r["osm_ids"],beds_est=r2(r.beds_est),veh_day=r2(r.veh_day),veh_day_pat=r2(r.veh_day_pat),veh_day_staff=r2(r.veh_day_staff),dwell_h=r2(r.dwell_h,1),
         kwh_2026=r2(r.kwh_2026),kwh_2030=r2(r.kwh_2030),kwh_2035=r2(r.kwh_2035),kwh_vis_2030=r2(r.kwh_vis_2030),kwh_pub_2030=r2(r.kwh_pub_2030),
         ev_visits_2030=r2(r.ev_visits_2030,1),ev_visits_2035=r2(r.ev_visits_2035,1),
-        footprint_m2=r2(r.bldg_footprint_m2),site_poly_m2=r2(r.site_poly_m2),spaces_est=r2(r.spaces_est),parking_osm_m2=r2(r.parking_surface_m2),host_load_kw=r2(r.host_load_kw),
-        pv_kwh_kwp=r2(r.pv_kwh_kwp),pop_1km=r2(r.pop_1km),pop_3km=r2(r.pop_3km),road_class=r.road_class,frc=r.frc,ff_speed=r2(r.ff_speed),d_substation_m=r2(r.d_substation_m),
+        footprint_m2=r2(r.bldg_footprint_m2),site_poly_m2=r2(r.site_poly_m2),spaces_est=r2(r.spaces_est),spaces_src=r.spaces_src,parking_osm_m2=r2(r.parking_surface_m2),parking_sat_m2=r2(r.get("parking_sat_m2")),
+        floors=r2(r.floors_used,1),floors_src=r.floors_src,height_m=r2(r.get("gba_h_m"),1),host_load_kw=r2(r.host_load_kw),
+        pv_kwh_kwp=r2(r.pv_kwh_kwp),pop_1km=r2(r.pop_1km),pop_3km=r2(r.pop_3km),road_class=r.road_class,frc=r.frc,ff_speed=(r2(r.ff_speed) if r.ff_speed and r.ff_speed>0 else None),cur_speed=(r2(r.cur_speed) if r.ff_speed and r.ff_speed>0 else None),d_substation_m=r2(r.d_substation_m),
         ev_chargers_1km=int(r.ev_chargers_1km),ev_chargers_3km=int(r.ev_chargers_3km),ev_kw_3km=r2(r.ev_kw_3km),tt_ev_2km=r2(r.tt_ev_2km),tt_parking_300m=r2(r.tt_parking_300m),
         q2030=dict(n_ac=int(q.n_ac_2030),n_dc=int(q.n_dc_2030),util=r2(q.util_2030,3)),q2035=dict(n_ac=int(q.n_ac_2035),n_dc=int(q.n_dc_2035),util=r2(q.util_2035,3)),fin=fin_)))
 json.dump(dict(type="FeatureCollection",features=feats),open("web/data/hospitals.geojson","w"),ensure_ascii=False,separators=(",",":"))

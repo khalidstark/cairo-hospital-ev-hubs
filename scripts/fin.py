@@ -14,7 +14,7 @@ def coincident(kwp,L):
         out[i]=np.minimum(PVH*kwp[i],L[i]*shp).sum()
     return out
 def spaces(H,P=A):
-    return np.maximum(H.parking_surface_m2.values/25.0, H.beds_est.values*0.5)
+    import hosp_lib; return hosp_lib.spaces(H,P)[0]
 def canopy_kwp(H,P=A,kwp_bay=2.2,cap=1000):
     return np.minimum(spaces(H,P)*P.get('cover',0.5)*kwp_bay,cap)
 def evaluate(H,y,scen="base",P=A,design_ahead=4,horizon=None):

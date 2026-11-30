@@ -8,7 +8,7 @@ var STYLES = {
 };
 var OSM_FALLBACK = { version: 8, sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '&copy; OpenStreetMap contributors' } }, layers: [{ id: 'osm', type: 'raster', source: 'osm' }] };
 var CASES = [
-  { id: 'base', name: 'Base', sub: 'as modelled' },
+  { id: 'base', name: 'Base', sub: 'base inputs' },
   { id: 'upside', name: 'Upside', sub: 'faster EVs' },
   { id: 'upside_cheap', name: 'Upside', sub: 'capex -30%' }
 ];
@@ -322,7 +322,12 @@ function renderCard(sitePatched) {
   var allNeg = !anyPos;
   var caseTxt = CASES.filter(function (c) { return c.id === S.cse; })[0];
   var flags = [];
-  flags.push('<span class="chip warn" title="Beds are inferred from building footprint area (about ' + 150 + ' m2 per bed, 4 floors), not from a hospital register.">Beds estimated from footprint</span>');
+  var A0 = D.meta.assumptions, FL = { gba_height: 'floors from a GlobalBuildingAtlas building height of ' + n1(h.height_m) + ' m at an assumed ' + A0.storey_h + ' m per storey', overture_floors: 'floors from Overture Maps', 'default': 'no height data, ' + A0.floors + ' floors assumed' };
+  flags.push('<span class="chip warn" title="Beds are estimated, not taken from a hospital register: building footprint x floors / ' + A0.gfa_per_bed + ' m2 per bed (assumed ratio); ' + (FL[h.floors_src] || '') + '.">Beds estimated</span>');
+  var SPSRC = { satellite: n0(h.parking_sat_m2) + ' m2 measured on satellite imagery', osm: n0(h.parking_osm_m2) + ' m2 mapped in OSM', assumed: 'assumed: ' + A0.bays_per_bed + ' per estimated bed, no parking mapped' };
+  if (h.spaces_src === 'assumed') flags.push('<span class="chip warn" title="No parking is mapped or measured for this site, so the number of bays and the canopy size are assumptions.">Parking assumed</span>');
+  var hasFlow = h.ff_speed != null && h.ff_speed > 0;
+  var be0 = D.meta.breakeven_kwh_day;
   flags.push('<span class="chip">' + (h.src === 'OSM' ? 'Mapped in OSM' : 'Added from Overture') + '</span>');
   if (yr) flags.push('<span class="chip in">In ' + pf.budget + ' M plan, build ' + yr + '</span>');
   var illus = site && siteFor === h.cid ? (site.illustrative ? 'Canopy shown on the map is illustrative: ' + (site.realParking ? 'part on mapped parking, part' : '') + ' drawn as rows beside the main building, sized from ' + n0(f.kwp) + ' kWp (about 5.5 m2 per kWp). Building heights are assumed.' : 'Canopy shown on mapped OSM parking. Building heights are assumed.') : (D.buildings === null ? 'Building footprints could not be loaded.' : 'Loading building footprints...');
@@ -332,19 +337,19 @@ function renderCard(sitePatched) {
     '<h2 dir="auto">' + esc(h.name) + '</h2>' + (h.name_ar && h.name_ar !== h.name ? '<div class="ar" lang="ar" dir="rtl">' + esc(h.name_ar) + '</div>' : '') +
     '<div class="chips">' + flags.join('') + '</div></div>' +
     '<div class="sec"><h3>The site</h3><div class="grid2">' +
-    fact('Beds (estimated)', n0(h.beds_est), 'from ' + n0(h.footprint_m2) + ' m2 footprint') +
+    fact('Beds (estimated)', n0(h.beds_est), 'from ' + n0(h.footprint_m2) + ' m2 footprint x ' + n1(h.floors) + ' floors' + (h.floors_src === 'default' ? ' (assumed)' : '')) +
     fact('Vehicles per day', n0(h.veh_day), n0(h.veh_day_pat) + ' patients and visitors, ' + n0(h.veh_day_staff) + ' staff') +
     fact('Average stay', n1(h.dwell_h) + ' h', 'time cars are parked') +
-    fact('Parking spaces', n0(h.spaces_est), h.parking_osm_m2 > 0 ? n0(h.parking_osm_m2) + ' m2 mapped in OSM' : 'estimated, none mapped') +
+    fact('Parking spaces' + (h.spaces_src === 'assumed' ? ' (assumed)' : ''), n0(h.spaces_est), SPSRC[h.spaces_src] || 'n/a') +
     '</div></div>' +
     '<div class="sec"><h3>Charging demand, kWh per day</h3>' +
     '<div class="dem"><span>2026</span><div class="b">' + bar(h.kwh_2026, mxk, 'var(--accent)') + '</div><span class="v">' + n0(h.kwh_2026) + '</span></div>' +
     '<div class="dem"><span>2030</span><div class="b"><i style="width:' + (h.kwh_vis_2030 / mxk * 100).toFixed(1) + '%;background:var(--solar)"></i><i style="width:' + (h.kwh_pub_2030 / mxk * 100).toFixed(1) + '%;background:var(--accent)"></i></div><span class="v">' + n0(h.kwh_2030) + '</span></div>' +
     '<div class="dem"><span>2035</span><div class="b">' + bar(h.kwh_2035, mxk, 'var(--accent)') + '</div><span class="v">' + n0(h.kwh_2035) + '</span></div>' +
     '<div class="key"><span><i style="background:var(--solar)"></i>Hospital visitors and staff, 2030: ' + n0(h.kwh_vis_2030) + '</span><span><i style="background:var(--accent)"></i>Catchment public, 2030: ' + n0(h.kwh_pub_2030) + ' (' + Math.round(pubShare * 100) + '%)</span></div>' +
-    '<p class="fine">Break-even needs roughly 820 kWh/day for chargers alone, about 1,430 with a 100 kWp canopy.</p></div>' +
+    '<p class="fine">Demand is modelled, not measured. Break-even needs roughly ' + n0(be0['chargers_only|op14']) + ' kWh/day for chargers alone, about ' + n0(be0['with_canopy_100kwp|op14']) + ' with a 100 kWp canopy.</p></div>' +
     '<div class="sec"><h3>Solar and chargers</h3><div class="grid2">' +
-    fact('Canopy size', n0(f.kwp) + ' kWp', 'sized from parking and demand') +
+    fact('Canopy size', n0(f.kwp) + ' kWp', 'half of the ' + (h.spaces_src === 'assumed' ? 'assumed' : h.spaces_src === 'osm' ? 'mapped' : 'measured') + ' bays x 2.2 kWp') +
     fact('Yield', n0(h.pv_kwh_kwp) + ' kWh/kWp/yr', n0(f.kwp * h.pv_kwh_kwp / 1000) + ' MWh per year') +
     fact('Chargers by 2030', h.q2030.n_ac + ' AC + ' + h.q2030.n_dc + ' DC', 'busy ' + pct(h.q2030.util) + ' of the time') +
     fact('Chargers by 2035', h.q2035.n_ac + ' AC + ' + h.q2035.n_dc + ' DC', 'busy ' + pct(h.q2035.util) + ' of the time') +
@@ -353,7 +358,9 @@ function renderCard(sitePatched) {
     fact('Chargers within 1 km', n0(h.ev_chargers_1km), 'existing') +
     fact('Chargers within 3 km', n0(h.ev_chargers_3km), n0(h.ev_kw_3km) + ' kW installed') +
     fact('Nearest substation', n0(h.d_substation_m) + ' m', h.d_substation_m > 1500 ? 'long grid connection' : 'straight-line distance') +
-    fact('People within 3 km', n0(h.pop_3km), 'road: ' + esc(h.road_class || 'n/a')) +
+    fact('People within 3 km', n0(h.pop_3km), 'WorldPop 2020; road: ' + esc(h.road_class || 'n/a')) +
+    fact('Free-flow speed', hasFlow ? n0(h.ff_speed) + ' km/h' : 'n/a', hasFlow ? 'TomTom ' + esc(h.frc || 'road class n/a') + ', speed at query time ' + (h.cur_speed != null ? n0(h.cur_speed) + ' km/h' : 'n/a') : 'no TomTom traffic data at this site') +
+    fact('TomTom chargers within 2 km', h.tt_ev_2km == null ? 'n/a' : n0(h.tt_ev_2km), h.tt_parking_300m == null ? 'parking POIs within 300 m: n/a' : n0(h.tt_parking_300m) + ' parking POIs within 300 m') +
     '</div></div>' +
     '<div class="sec"><h3>Does it pay?</h3>' +
     '<div class="seg" role="radiogroup" aria-label="Scenario" id="card-case">' + CASES.map(function (c) { return '<button role="radio" aria-checked="' + (c.id === S.cse) + '" data-case="' + c.id + '">' + c.name + '<small>' + c.sub + '</small></button>'; }).join('') + '</div>' +
@@ -364,7 +371,7 @@ function renderCard(sitePatched) {
     '<tr><td>Capex</td><td colspan="3" style="text-align:right">' + usd(f.capex) + ' (chargers ' + usd(f.capex_chg) + ', canopy ' + usd(f.capex_pv) + ')</td></tr>' +
     '</tbody></table>' +
     '<p class="fine">S2 NPV is joint operator and host. Host side alone: ' + usd(f.s2h.npv, true) + ', payback ' + (f.s2h.payback == null ? 'never' : n1(f.s2h.payback) + ' y') + ', IRR ' + pct(f.s2h.irr) + (f.first_viable_year_s2 ? '. First viable start year (S2): ' + f.first_viable_year_s2 + '.' : '. No start year to 2034 makes S2 viable.') + '</p>' +
-    (allNeg ? '<div class="verdict-line"><b>Loses money under all three structures</b> in the ' + caseTxt.name.toLowerCase() + (caseTxt.sub === 'as modelled' ? '' : ' (' + caseTxt.sub + ')') + ' scenario. Operator hurdle is 14%, host hurdle 10%.</div>' :
+    (allNeg ? '<div class="verdict-line"><b>Loses money under all three structures</b> in the ' + caseTxt.name.toLowerCase() + (caseTxt.sub === 'base inputs' ? '' : ' (' + caseTxt.sub + ')') + ' scenario. Operator hurdle is 14%, host hurdle 10%.</div>' :
       '<div class="verdict-line ok"><b>Positive only under ' + ['s1', 's2', 's3'].filter(function (s) { return f[s].npv > 0; }).map(function (s) { return s.toUpperCase(); }).join(' and ') + '</b> and only because this scenario assumes ' + (S.cse === 'upside' ? 'faster EV growth and slower station build-out' : 'faster EV growth, slower station build-out and capex 30% lower') + '.</div>') +
     '</div>' +
     '<div class="sec"><p class="fine">' + illus + '</p><button class="cta" id="card-back">Back to the whole city</button></div>';
@@ -379,7 +386,7 @@ function posCount() { var c = 0; H.forEach(function (h) { if (h.fin[S.cse][S.str
 function renderBanner() {
   var pos = posCount(), best = Math.max.apply(null, H.map(function (h) { return h.fin[S.cse][S.struct].npv; }));
   var sc = csvg(S.cse), st = STRUCTS.filter(function (x) { return x.id === S.struct; })[0], b = $('banner');
-  if (!pos) { b.className = 'banner'; b.innerHTML = '<b>No site pays.</b> In the ' + sc.name.toLowerCase() + (sc.sub === 'as modelled' ? '' : ' (' + sc.sub + ')') + ' scenario with ' + st.name + ' (' + st.sub.toLowerCase() + '), none of ' + H.length + ' hospitals earns a positive 12-year NPV. The best one still loses ' + usd(-best).replace('−', '') + '.'; }
+  if (!pos) { b.className = 'banner'; b.innerHTML = '<b>No site pays.</b> In the ' + sc.name.toLowerCase() + (sc.sub === 'base inputs' ? '' : ' (' + sc.sub + ')') + ' scenario with ' + st.name + ' (' + st.sub.toLowerCase() + '), none of ' + H.length + ' hospitals earns a positive 12-year NPV. The best one still loses ' + usd(-best).replace('−', '') + '.'; }
   else { b.className = 'banner mid'; b.innerHTML = '<b>' + pos + ' of ' + H.length + ' hospitals</b> turn positive here (best ' + usd(best, true) + ' each). That needs ' + (S.cse === 'upside' ? 'faster EV growth and slower station build-out' : 'faster EV growth, slower station build-out and 30% cheaper capex') + '. Base case: none.'; }
 }
 function renderControls() {
@@ -428,7 +435,7 @@ function renderPortfolio() {
     var w = Math.abs(r.v) / mx * 50, col = r.v < 0 ? 'var(--loss)' : 'var(--gain)';
     var st2 = r.v < 0 ? 'right:50%;width:' + w + '%' : 'left:50%;width:' + w + '%';
     return '<span class="' + (r.me ? 'me' : '') + '">' + r.n + '<br><small style="color:var(--mute)">' + r.k + ' hubs</small></span><div class="track"><u></u><i style="' + st2 + ';background:' + col + '"></i></div><span class="v ' + (r.me ? 'me' : '') + '">' + usd(r.v, true) + '</span>';
-  }).join('') + '</div><p class="note">Same 8 M budget, ' + st.long + ', ' + csvg(S.cse).name.toLowerCase() + ' ' + (csvg(S.cse).sub === 'as modelled' ? 'scenario' : '(' + csvg(S.cse).sub + ')') + '. Picking sites by size or population loses money the optimiser avoids.</p>';
+  }).join('') + '</div><p class="note">Same 8 M budget, ' + st.long + ', ' + csvg(S.cse).name.toLowerCase() + ' ' + (csvg(S.cse).sub === 'base inputs' ? 'scenario' : '(' + csvg(S.cse).sub + ')') + '. Picking sites by size or population loses money the optimiser avoids.</p>';
 }
 
 /* ---------- search ---------- */

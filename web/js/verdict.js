@@ -16,7 +16,7 @@ function tornado(ctx, st) {
   var W = 440, padL = 12, padR = 12, rowH = 44, top = 30, H = top + rows.length * rowH + 40;
   var mx = Math.max.apply(null, rows.map(function (r) { return Math.max(Math.abs(r.lo), Math.abs(r.hi)); })) || 1;
   var cx = W / 2, half = (W - padL - padR) / 2 - 34, sc = half / mx;
-  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-labelledby="tor-t tor-d" style="max-width:680px;margin:0 auto"><title id="tor-t">Tornado chart of NPV sensitivity</title><desc id="tor-d">Change in 12-year NPV for the average modelled hub under ' + STR[st] + ', for each assumption moved from its first to its second stated value. Negative changes point left, positive right.</desc>';
+  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-labelledby="tor-t tor-d" style="max-width:680px;margin:0 auto"><title id="tor-t">Tornado chart of NPV sensitivity</title><desc id="tor-d">Change in mean 12-year NPV of the 50 highest-demand hospitals under ' + STR[st] + ', for each assumption moved from its first to its second stated value. Negative changes point left, positive right.</desc>';
   o += '<text x="' + (cx - 8) + '" y="14" text-anchor="end" class="t-ink" font-size="11">Worse for NPV</text><text x="' + (cx + 8) + '" y="14" font-size="11" class="t-ink">Better</text>';
   rows.forEach(function (r, i) {
     var y = top + i * rowH;
@@ -30,7 +30,7 @@ function tornado(ctx, st) {
       o += '<text x="' + (v < 0 ? x - 4 : x + w + 4) + '" y="' + (by + 8) + '" text-anchor="' + (v < 0 ? 'end' : 'start') + '" font-size="9.5">' + k(v, true) + '</text>';
     });
   });
-  o += '<text x="' + padL + '" y="' + (H - 18) + '" font-size="10.5">0 is the base NPV of ' + k(ctx.sens.base[st]) + ' per hub.</text><text x="' + padL + '" y="' + (H - 5) + '" font-size="10.5">Solid bar: first value named. Lighter bar: second value.</text></svg>';
+  o += '<text x="' + padL + '" y="' + (H - 18) + '" font-size="10.5">0 is the base mean NPV of ' + k(ctx.sens.base[st]) + ' per hub (top 50 by demand).</text><text x="' + padL + '" y="' + (H - 5) + '" font-size="10.5">Solid bar: first value named. Lighter bar: second value.</text></svg>';
   return o;
 }
 
@@ -42,7 +42,7 @@ function unitChart(ctx) {
   rows.forEach(function (r) { ['chargers_only', 'with_canopy_100kwp'].forEach(function (s) { var v = key(r, s); if (v != null) vals.push(v); }); });
   var ymin = ymode === 'npv' ? -120000 : 0, ymax = ymode === 'npv' ? 100000 : 45;
   var ly = function (v) { return T + (1 - (v - ymin) / (ymax - ymin)) * ph; };
-  var o = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-labelledby="ue-t ue-d" style="max-width:680px;margin:0 auto"><title id="ue-t">Break-even chart</title><desc id="ue-d">Twelve-year ' + (ymode === 'npv' ? 'NPV' : 'payback') + ' of one hub against energy sold per day, chargers only versus chargers with a 100 kWp canopy. Chargers alone break even near 820 kWh a day; with the canopy, near 1,430. Most modelled hospitals sell far less, with a median of about 240 kWh a day in 2035.</desc>';
+  var o = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-labelledby="ue-t ue-d" style="max-width:680px;margin:0 auto"><title id="ue-t">Break-even chart</title><desc id="ue-d">Twelve-year ' + (ymode === 'npv' ? 'NPV' : 'payback') + ' of one hub against energy sold per day, chargers only versus chargers with a 100 kWp canopy. Chargers alone break even near ' + ctx.ue.breakeven['chargers_only|op14'] + ' kWh a day; with the canopy, near ' + ctx.ue.breakeven['with_canopy_100kwp|op14'] + '. The median modelled hospital sells about ' + ctx.meta.headline.median_kwh_2035 + ' kWh a day in 2035.</desc>';
   // grid
   var yt = ymode === 'npv' ? [-100000, -50000, 0, 50000, 100000] : [0, 10, 20, 30, 40];
   yt.forEach(function (v) { o += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ly(v) + '" y2="' + ly(v) + '" stroke="var(--line)" stroke-width="' + (v === 0 && ymode === 'npv' ? 1.6 : .7) + '"' + (v === 0 && ymode === 'npv' ? ' stroke="var(--ink)"' : '') + '/><text x="' + (L - 5) + '" y="' + (ly(v) + 3.5) + '" text-anchor="end" font-size="10">' + (ymode === 'npv' ? k(v) : v + ' y') + '</text>'; });
@@ -92,7 +92,7 @@ function render(el, ctx) {
     return { c: c, per: per };
   });
   var be = sens.breakeven[st];
-  var html = '<div class="v-hero"><div><h2>On today’s numbers, no hospital EV hub pays for itself.</h2></div>' +
+  var html = '<div class="v-hero"><div><h2>' + (meta.headline.pos_any.base === 0 ? 'On the base-case inputs, no hospital EV hub pays for itself.' : 'On the base-case inputs, ' + meta.headline.pos_any.base + ' of ' + H.length + ' hospital EV hubs pay for themselves.') + '</h2></div>' +
     '<div class="v-count" aria-label="Hospitals with positive 12-year NPV, by scenario">' + counts.map(function (c) {
       return '<div><em>' + CASELBL[c.c] + '</em><b class="' + (c.per[['s1', 's2', 's3'].indexOf(st)] ? 'pos' : 'neg') + '">' + c.per[['s1', 's2', 's3'].indexOf(st)] + '</b><span>of ' + H.length + ' have positive NPV under ' + st.toUpperCase() + '<br>S1 ' + c.per[0] + ', S2 ' + c.per[1] + ', S3 ' + c.per[2] + '</span></div>';
     }).join('') + '</div></div>';
@@ -100,26 +100,27 @@ function render(el, ctx) {
 
   html += '<div class="v-ctrl v-sec"><div class="seg" role="radiogroup" aria-label="Ownership structure">' + ['s1', 's2', 's3'].map(function (s) { return '<button role="radio" aria-checked="' + (s === st) + '" data-vstruct="' + s + '">' + s.toUpperCase() + '<small>' + STR[s].slice(3) + '</small></button>'; }).join('') + '</div></div>';
 
-  html += '<div class="v-sec" style="margin-top:12px"><h3>What must be true</h3><p>Each number below turns the average modelled hub from a loss into break-even under ' + STR[st] + ', changing only that one thing. The base hub loses ' + k(-sens.base[st]).replace('−', '') + ' and sells ' + Math.round(sens.base.kwh) + ' kWh/day.</p>' +
+  html += '<div class="v-sec" style="margin-top:12px"><h3>What must be true</h3><p>Reference set: the 50 hospitals with the highest modelled 2030 demand, each built in 2030. Their mean 12-year NPV under ' + STR[st] + ' is ' + k(sens.base[st]) + ' per hub, and the median hub in the set sells ' + Math.round(sens.base.kwh) + ' kWh/day in its fifth year (modelled, capped by installed chargers). Each number below brings that mean NPV to zero, changing only that one thing.</p>' +
     '<div class="must">' +
     '<div><b>×' + be.demand_mult.toFixed(1) + '</b><span>demand, about ' + Math.round(be.kwh_day_per_hub_y5).toLocaleString('en-US') + ' kWh/day per hub by year 5</span></div>' +
     '<div><b>×' + be.capex_mult.toFixed(2) + '</b><span>capex, a ' + Math.round((1 - be.capex_mult) * 100) + '% cut</span></div>' +
     '<div><b>×' + be.price_mult.toFixed(2) + '</b><span>retail charging price</span></div>' +
-    '<div><b>EGP ' + be.host_tariff_egp.toFixed(1) + '</b><span>per kWh hospital tariff avoided (modelled: 2.79)</span></div></div></div>';
+    '<div><b>EGP ' + be.host_tariff_egp.toFixed(1) + '</b><span>per kWh hospital tariff avoided (model input: ' + meta.assumptions.host_tariff + ')</span></div></div></div>';
 
-  html += '<div class="v-sec"><h3>What moves NPV most</h3><p>Change in 12-year NPV for the average hub, one assumption at a time, ' + STR[st] + '. No single swing reaches break-even on its own.</p><div class="chartbox">' + tornado(ctx, st) + '</div></div>';
+  html += '<div class="v-sec"><h3>What moves NPV most</h3><p>Change in mean 12-year NPV of the 50 highest-demand hospitals, one assumption at a time, ' + STR[st] + '.' + (function () { var mx = Math.max.apply(null, sens.tornado.map(function (t) { return Math.max(t.lo[st], t.hi[st]); })); return mx < -sens.base[st] ? ' No single swing reaches break-even on its own.' : ' A bar longer than ' + k(-sens.base[st]) + ' to the right reaches break-even on its own.'; })() + '</p><div class="chartbox">' + tornado(ctx, st) + '</div></div>';
 
-  html += '<div class="v-sec"><h3>How much energy a hub must sell</h3><p>One hub, 12 years, 14% operator discount rate. The canopy needs about 600 more kWh/day than chargers alone, and almost every hospital sits well to the left of both break-evens.</p>' +
+  html += '<div class="v-sec"><h3>How much energy a hub must sell</h3><p>One hub, 12 years, 14% operator discount rate. The canopy needs about ' + (Math.round((ctx.ue.breakeven['with_canopy_100kwp|op14'] - ctx.ue.breakeven['chargers_only|op14']) / 10) * 10) + ' more kWh/day than chargers alone. ' + H.filter(function (h) { return h.kwh_2035 >= ctx.ue.breakeven['chargers_only|op14']; }).length + ' of ' + H.length + ' hospitals reach the chargers-only break-even by 2035 on modelled demand. This simple break-even ignores queueing; a hub that also meets the wait target needs more (see the docs).</p>' +
     '<div class="v-ctrl"><div class="seg" role="radiogroup" aria-label="Chart measure"><button role="radio" aria-checked="' + (ymode === 'npv') + '" data-ymode="npv">NPV</button><button role="radio" aria-checked="' + (ymode === 'payback') + '" data-ymode="payback">Payback<small>blank if never</small></button></div></div>' +
     '<div class="chartbox">' + unitChart(ctx) + '</div>' +
     '<div class="key" style="margin-top:8px"><span><i style="background:var(--chg)"></i>Chargers only</span><span><i style="background:var(--solar)"></i>Chargers and 100 kWp canopy</span><span><i style="background:var(--accent)"></i>Modelled demand, 2035</span></div></div>';
 
   var a = meta.assumptions;
   html += '<details class="assump"><summary>Data and assumptions</summary>' +
-    '<p>All figures are modelled, not measured. Hospital sites come from OpenStreetMap (' + meta.universe.osm_hospital_campuses + ' campuses) and Overture Maps (' + meta.universe.overture_added + ' added); ' + meta.universe.candidates + ' are kept as candidates. Bed counts are inferred from building footprints.</p>' +
-    '<ul><li>Hospital sites: OpenStreetMap contributors, Overture Maps</li><li>Buildings: Overture Maps footprints; parking: OpenStreetMap</li><li>Existing chargers and substations: public maps, 2026 snapshot</li><li>Solar yield per kWp, travel times and population: modelled from public layers</li></ul>' +
-    '<table><tr><td>Exchange rate</td><td>EGP ' + a.fx + ' per USD</td></tr><tr><td>Retail price AC / DC</td><td>EGP ' + a.retail_ac + ' / ' + a.retail_dc + ' per kWh</td></tr><tr><td>EV supply tariff</td><td>EGP ' + a.ev_supply + ' per kWh</td></tr><tr><td>Hospital tariff</td><td>EGP ' + a.host_tariff + ' per kWh</td></tr><tr><td>Canopy capex</td><td>USD ' + a.capex_kwp_canopy + ' per kWp</td></tr><tr><td>Charger capex AC / DC 60 kW</td><td>USD ' + a.capex_ac + ' / ' + a.capex_dc60.toLocaleString('en-US') + '</td></tr><tr><td>Discount rate operator / host</td><td>' + (a.disc_op * 100) + '% / ' + (a.disc_host * 100) + '%</td></tr><tr><td>Project life</td><td>' + a.years + ' years</td></tr><tr><td>PPA price</td><td>' + (a.ppa_disc * 100) + '% of host tariff</td></tr></table>' +
-    '<p>Full method, sources and caveats: <a href="../docs/research/web_research.md">research notes in docs/research</a>. S2 NPV is joint operator and host.</p></details>';
+    '<p>Charging demand, bed counts, visitor numbers and all money results are modelled, not measured. Hospital sites come from OpenStreetMap (' + meta.universe.osm_hospital_campuses + ' campuses) and Overture Maps (' + meta.universe.overture_added + ' added); ' + meta.universe.candidates + ' with 100 or more estimated beds are kept as candidates.</p>' +
+    '<p><b>Real data.</b> Hospital sites: OpenStreetMap contributors, Overture Maps places. Building footprints: Overture Maps. Building heights: GlobalBuildingAtlas. Existing chargers: ' + esc(meta.sources.chargers) + '. Substations and parking polygons: OpenStreetMap. Population: WorldPop 2020. Solar yield: PVGIS 5.3. Road class and speeds: TomTom Traffic Flow, one snapshot. Tariffs: ' + esc(meta.sources.tariffs) + '. Retail charging prices: ' + esc(meta.sources.retail) + '. Exchange rate: ' + esc(meta.sources.fx) + '.</p>' +
+    '<p><b>Assumed, no source.</b> Beds: footprint x floors / ' + a.gfa_per_bed + ' m2 per bed' + (meta.universe.floors_src['default'] ? ' (' + meta.universe.floors_src['default'] + ' candidates have no height data and use ' + a.floors + ' floors)' : '') + '. Parking bays: ' + (meta.universe.spaces_src.assumed || 0) + ' of ' + meta.universe.candidates + ' candidates use ' + a.bays_per_bed + ' bays per estimated bed, ' + (meta.universe.spaces_src.osm || 0) + ' are mapped in OSM' + (meta.universe.spaces_src.satellite ? ', ' + meta.universe.spaces_src.satellite + ' measured on satellite imagery' : '') + '. Also assumed: ' + esc(meta.sources.assumed) + '; that a hospital is billed on the commercial bracket (the tariff value itself is official).</p>' +
+    '<table><tr><td>Exchange rate</td><td>EGP ' + a.fx + ' per USD</td></tr><tr><td>Retail price AC / DC</td><td>EGP ' + a.retail_ac + ' / ' + a.retail_dc + ' per kWh</td></tr><tr><td>EV supply tariff</td><td>EGP ' + a.ev_supply + ' per kWh</td></tr><tr><td>Hospital tariff (category assumed)</td><td>EGP ' + a.host_tariff + ' per kWh</td></tr><tr><td>Canopy capex (assumed)</td><td>USD ' + a.capex_kwp_canopy + ' per kWp</td></tr><tr><td>Charger capex AC / DC 60 kW (assumed)</td><td>USD ' + a.capex_ac + ' / ' + a.capex_dc60.toLocaleString('en-US') + '</td></tr><tr><td>Discount rate operator / host (assumed)</td><td>' + (a.disc_op * 100) + '% / ' + (a.disc_host * 100) + '%</td></tr><tr><td>Project life</td><td>' + a.years + ' years</td></tr><tr><td>PPA price</td><td>' + (a.ppa_disc * 100) + '% of host tariff</td></tr></table>' +
+    '<p>Every input with its status: docs/ASSUMPTIONS.md and docs/DATA_SOURCES.md in the repository. S2 NPV is joint operator and host.</p></details>';
   el.innerHTML = html;
   el.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;

@@ -16,7 +16,7 @@ T=[("EV adoption: low (half growth) / high (double)",None,None,("scen","low"),("
  ("Hospital tariff EGP 2.2 / 3.4 per kWh",("host_tariff",2.2),("host_tariff",3.4)),
  ("EV supply tariff EGP 3.2 / 2.2",("ev_supply",3.2),("ev_supply",2.2)),
  ("Tariff drift in USD -3%/yr / +2%/yr",("tariff_growth",-0.03),("tariff_growth",0.02)),
- ("EGP shock to 70/USD, tariffs unchanged / none",("fx_shock",70/53.8),("fx_shock",1.0)),
+ ("EGP shock to 70/USD, tariffs unchanged / none",("fx_shock",70/A["fx"]),("fx_shock",1.0)),
  ("Station build-out elasticity 1.0 / 0.3",("st_elas",1.0),("st_elas",0.3)),
  ("Hub attractiveness 0.5x / 2x vs avg station",("attract",0.5),("attract",2.0)),
  ("Canopy cover 0.5 -> 0 (chargers only)",("cover",0.5),("cover",0.0)),

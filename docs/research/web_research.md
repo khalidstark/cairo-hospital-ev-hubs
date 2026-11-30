@@ -1,6 +1,8 @@
 # Web research: Hospital EV charging hubs with solar canopies, Greater Cairo
 
 Access date for every source below: 2026-11-29 (all fetched/searched that day).
+
+**Update 2026-11-30 (audit).** Three items below were resolved by reading primary pages directly: (1) the EgyptERA tariff table from April 2026, https://egyptera.org/en/TarrifApril2026.aspx : low voltage other users 274 pt/kWh, medium voltage other users 255, commercial 162 / 216 / 264 / 274 / 279 pt by bracket (279 above 1,000 kWh/month), coded meters 274. This confirms the commercial brackets and shows the 2.74 EV supply price is the published low-voltage price, not only an inference. (2) Ministerial Decree 14/2022 exists and was read: https://egyptera.org/en/download/pdf/DecNo14_2022.pdf (LV supply 121.3 pt; AC up to 22 kW 169 pt, or 189 pt where the operator pays for the site; DC up to 50 kW 375 pt including land rent; valid one year). (3) The Masrawy pages of 2025-09-03 and 2026-08-07 were re-read in full. Still not obtained: the text of Decision 101/2025, a hospital tariff category, CAPMAS governorate bed tables (censusinfo.capmas.gov.eg did not resolve on 2026-11-30). Where the notes below say otherwise, this update supersedes them.
 Labels: VERIFIED = fetched and read the page itself (news outlet, regulator, university, IFC, EBRD, ministry, etc.; "credible secondary" noted where it is a news report of a decree rather than the decree text). UNVERIFIED = search-result snippet or secondary summary only, or sources conflict. "Not found" = searched, nothing located.
 Caveat: WebFetch returns a small-model summary of the page, so figures were read through that summary; Arabic/PDF primary texts of decrees were NOT obtained in full.
 
@@ -14,7 +16,7 @@ Caveat: WebFetch returns a small-model summary of the page, so figures were read
 - EgyptERA licence example: Elsewedy Plug and Ikarus Electric were granted a ONE-YEAR licence; conditions: contract with licensed distribution companies for supply, raise issued capital to EGP 10 million, operate per European/IEC standards. Article is undated (copyright footers only; Arab Finance 2022 origin likely). VERIFIED for the terms, date not found. https://www.zawya.com/en/economy/north-africa/egyptera-licenses-elsewedy-plug-ikarus-electric-to-set-up-ev-recharging-stations-a3jge95h (2026-11-29)
 - 2020 draft rules (before cabinet): only licensed operators, long-term contracts with distribution companies; distribution companies barred from running charging stations. UNVERIFIED (search summary of Enterprise article, not fetched). https://enterpriseam.com/egypt/2020/09/24/price-and-operation-of-ev-charging-network-spelled-out-in-regulations-now-before-cabinet/ (2026-11-29)
 - A 2025 report (search summary) claims each EgyptERA licence lasts five years and requires at least 50 new stations per year. Conflicts with the one-year licence above. UNVERIFIED, source not identified in the summary.
-- Ministerial Decree 14/2022: no matching content found in any search. NOT FOUND. (Do not cite it.)
+- Ministerial Decree 14/2022: FOUND on 2026-11-30 on the EgyptERA site (see update at the top). VERIFIED.
 - Decision 101 of 2025 (Minister of Electricity Mahmoud Esmat; approved by Cabinet and EgyptERA board; cites Law 87/2015; Official Gazette, reported dated ~2 Sept 2025, effective the day after publication, ~3 Sept 2025). VERIFIED as reported by Masrawy; full decree text not read. https://www.masrawy.com/autos/autos_news/details/2025/9/3/2847968/ارتفاع-أسعار-شحن-السيارات-الكهربائية-في-مصر ; effective-date detail UNVERIFIED (search snippets of elbalad.news and alborsaanews.com).
 - EgyptERA reportedly ordered public fast chargers to adopt CCS2 (phasing out Chinese-standard); no date. UNVERIFIED. https://enterpriseam.com/egypt/en/news/story/677bc144-cecc-4da3-ab3c-662b41022224/egypt-wants-to-do-away-with-chinese-ev-chargers-to-unify-infrastructure (2026-11-29)
 
@@ -131,12 +133,12 @@ Al Shorouk Hospital,مستشفى الشروق,not found,,NOT FOUND
 | Decision 101/2025 retail caps | VERIFIED (secondary) | AC = 1.45 x supply, DC = 2.8 x supply | Masrawy |
 | Sept 2025 retail caps | VERIFIED | AC 3.39 / DC 6.55 EGP LV; 2.81 / 5.34 MV | Masrawy, Ahram |
 | Infinity retail Aug 2026 | VERIFIED | AC 3.97, DC 7.67 EGP/kWh | Masrawy 2026-08-07 |
-| Implied LV supply price | INFERENCE | about 2.74 EGP/kWh | derived |
+| LV supply price | VERIFIED 2026-11-30 | 2.74 EGP/kWh (LV other users) | EgyptERA April 2026 table |
 | Other operators' prices | NOT FOUND | | |
-| Decree 14/2022 | NOT FOUND | | |
+| Decree 14/2022 | VERIFIED 2026-11-30 | AC 169/189 pt, DC 375 pt, LV supply 121.3 pt (2022) | EgyptERA PDF |
 | Licence duration | CONFLICT | 1 yr (Zawya) vs 5 yr (unsourced) | |
 | Commercial tariff rise Apr 2026 | VERIFIED | about +20% | Egyptian Streets, Zawya |
-| Commercial per-kWh brackets | UNVERIFIED | 162 to 279 piasters | Egypt Independent snippet |
+| Commercial per-kWh brackets | VERIFIED 2026-11-30 | 162 / 216 / 264 / 274 / 279 piasters | EgyptERA April 2026 table |
 | Hospital tariff category / ToU | NOT FOUND | | |
 | Net metering/self-consumption limits | VERIFIED (CMS guide, date unknown) | 1,000 MW cap, 500 kW licence, 30 MW max | CMS |
 | Net metering current status | UNVERIFIED | in flux, 2026 consultation | snippets |
@@ -150,7 +152,7 @@ Al Shorouk Hospital,مستشفى الشروق,not found,,NOT FOUND
 | Charging points | VERIFIED / UNVERIFIED | about 1,500 early 2025; Infinity about 200 stations | Majalla; Masrawy |
 | Ain Shams beds / visits | VERIFIED | 2,300 beds; 739,048 outpatient+ER | ASU, MoHESR |
 | Kasr Al Ainy beds | VERIFIED (2022, conflict) | 3,692 | Scene Now |
-| Governorate beds Cairo/Giza/Qalyubia | NOT FOUND | | |
+| Governorate beds Cairo/Giza/Qalyubia | NOT FOUND (CAPMAS site unreachable 2026-11-30) | | |
 | Visitor/staff/parking/LOS ratios | NOT FOUND | assume | |
 | Hospital solar example | VERIFIED | Shefaa Al Orman 1.3 MW | UICC |
 | C&I PV capex, PPA EGP/kWh, EV charger cost | NOT FOUND / conflicting | | |

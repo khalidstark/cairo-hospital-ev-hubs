@@ -1,24 +1,27 @@
 """Shared assumptions + models for the hospital EV-hub study. Every number in A is tagged:
- [V] verified in a cited source, [S] derived from sibling project cairo-solar-ev-hubs, [A] assumption (no source found) - see docs/ASSUMPTIONS.md"""
+ [V] verified by fetching the source on 2026-11-30, [R] reported in a cited article, [D] derived arithmetic from V/R values,
+ [A] assumption (no source found) - see docs/ASSUMPTIONS.md"""
 import numpy as np, pandas as pd, math
 A=dict(
- fx=53.8,                       # [S] EGP/USD, NBE 15 Nov 2026 (arabfinance.com)
- retail_ac=3.97, retail_dc=7.67,# [V] Infinity retail Aug 2026 (Masrawy 2026-08-07), at the Decision-101 caps (1.45x / 2.8x supply price)
- ev_supply=2.74,                # [V-derived] 3.97/1.45 = 7.67/2.8 = 2.74 EGP/kWh implied LV EV supply tariff (both ratios agree)
- host_tariff=2.79,              # [unverified snippet] top commercial bracket 279 piasters (Egypt Independent) after ~+20% Apr 2026
+ fx=54.7,                       # [V] EGP/USD 54.69 on 2026-11-30 (open.er-api.com); CBE table 29 Nov 2026 via globalexchangerates.org/cb_eg = 0.0183 USD/EGP
+ retail_ac=3.97, retail_dc=7.67,# [V] Infinity retail Aug 2026 (Masrawy 2026-08-07, page read), = 1.45x / 2.8x the LV supply price (Decision 101/2025 caps, as reported)
+ ev_supply=2.74,                # [V] EgyptERA tariff from April 2026, low voltage "other users" 274 pt/kWh (egyptera.org/en/TarrifApril2026.aspx); that EV stations buy at this class price is from news reports of Decision 101/2025
+ host_tariff=2.79,              # [V value, A category] EgyptERA April 2026 commercial, more than 1,000 kWh/month: 279 pt/kWh. That a hospital is billed on this bracket is assumed (medium-voltage "other users" pay 255 pt)
  ppa_disc=0.85,                 # [A] canopy PPA price = 85% of host marginal tariff
- gfa_per_bed=150.0, floors=4.0, # [A] GFA per bed m2, calibrated so median est/reported = 1.0 on 4 anchor hospitals; default floors 4 (Overture gives floors for <1% of buildings)
+ gfa_per_bed=150.0, floors=4.0, # [A] GFA per bed m2 (weak check on 4 anchor hospitals); default floors 4 only where neither a GlobalBuildingAtlas height nor an Overture floor count exists
+ storey_h=3.5,                  # [A] metres per storey used to turn a GlobalBuildingAtlas height into floors
  kwh_m2=135.0,                  # [A] hospital electricity use kWh/m2/yr (calibrated to Shefaa Al Orman hospital: 1.3 MWp = ~38% of use => ~20 MWh/bed/yr = 135 kWh/m2 at 150 m2/bed)
- persons_bed_out=1.0,           # [V-ratio] outpatient+ER visits per bed per day: Ain Shams 739,048/yr / 2,300 beds / 365 = 0.88
+ persons_bed_out=0.88,          # [D] outpatient+ER visits per bed per day: Ain Shams 739,048/yr / 2,300 beds / 365 = 0.88 (one hospital group)
  persons_bed_vis=1.5, staff_bed=2.0, # [A] inpatient visitors and on-site staff per bed per day
  car_share_pat=0.40, occ_pat=2.2, car_share_staff=0.25, # [A] mode share, occupancy
  dwell_pat=2.0, dwell_staff=8.0,# [A] hours
  veh_total=4.5e6,               # [A] licensed vehicles Greater Cairo (Cairo 25.7% of 11.05M = 2.84M [V, CAPMAS] + Giza + Qalyubia assumed)
- ev_now=11100,                  # [S] 60% of 18,500 EVs licensed 2021-25 [V Majalla]
+ ev_now=11100,                  # [R x A] Greater Cairo EV stock at end-2025 = 60% (assumed share) of 18,500 EVs licensed 2021-25 (Majalla). Fleet(year) = ev_now x mult[year]: 2026 = 17,760 (modelled)
  ev_skew=1.5,                   # [A] hospital visitors/staff over-index on EV ownership vs fleet average
  p_charge=0.5, kwh_session=12.0,# [A] share of EV arrivals that plug in; kWh per session
- pub_kwh_ev=2.2,                # [S] public-charging kWh/EV/day
- n_st0=457, st_elas=0.6,        # [S/V] mapped stations in Greater Cairo (TomTom+OSM); [A] station build-out grows as fleet^0.6
+ pub_kwh_ev=2.2,                # [A] public-charging kWh/EV/day (30% of ~7 kWh/day; same as the sibling project)
+ n_st0=464, st_elas=0.6,        # [V] mapped stations in Greater Cairo, 2026: 457 TomTom + 3 OSM + 4 Open Charge Map; [A] station build-out grows as fleet^0.6
+ bay_m2=25.0, bays_per_bed=0.5, # [A] m2 of surface parking per bay; parking bays per estimated bed where no parking is mapped or measured
  pop_ref=622000, attract=1.0,   # [A] median 3 km population around hospitals = reference site; attractiveness multiplier of a hospital hub vs average station
  pop_total=20.9e6,              # [V] WorldPop 2020 in bbox
  capex_ac=1500, capex_dc60=18000, capex_dc90=26000, # [S/A] USD installed
@@ -38,8 +41,9 @@ A=dict(
 )
 SCEN={"low":0.5,"base":1.0,"high":2.0}  # multiplier on (mult-1) growth
 def ev_fleet(year,scen="base",P=A):
+    """Greater Cairo EV fleet. ev_now is the end-2025 stock (multiplier 1.0); mult[2026]=1.6 gives the modelled 2026 fleet. Same basis as cairo-solar-ev-hubs."""
     m=P["mult"][year]; m26=P["mult"][2026]; m=m26+(m-m26)*SCEN[scen]   # scenario scales growth relative to the 2026 fleet
-    return P["ev_now"]/P["mult"][2026]*m
+    return P["ev_now"]*m
 def ev_share(year,scen="base",P=A):
     return min(ev_fleet(year,scen,P)/ (P["veh_total"]*(1+0.04*(year-2026))),0.30)   # fleet grows 4%/yr [A]
 def erlang_c(c,a):
@@ -52,10 +56,24 @@ def servers_needed(a,pw=0.2,cmax=40):
         if erlang_c(c,a)<=pw: return c
     return cmax
 def size_beds(H,P=A):
-    f=H.floors_ovt.fillna(P["floors"]).clip(lower=2)
+    """Estimated beds = footprint x floors / GFA per bed. Floors: GlobalBuildingAtlas area-weighted height / storey_h where a height exists
+    (column gba_h_m), else the Overture floor count, else the default. Beds are an estimate in every case."""
+    g=H["gba_h_m"] if "gba_h_m" in H else pd.Series(np.nan,index=H.index)
+    fg=(g/P["storey_h"]).where(g>0)
+    f=fg.fillna(H.floors_ovt).fillna(P["floors"]).clip(lower=2,upper=20)
+    H["floors_used"]=f; H["floors_src"]=np.where(fg.notna(),"gba_height",np.where(H.floors_ovt.notna(),"overture_floors","default"))
     gfa=H.bldg_footprint_m2*f
     H["gfa_m2"]=gfa; H["beds_est"]=(gfa/P["gfa_per_bed"]).clip(20,2500)
     return H
+def spaces(H,P=A):
+    """Parking bays and their source. satellite: measured area / bay_m2 (column parking_sat_m2, from data/processed/parking_satellite.csv);
+    osm: mapped surface parking / bay_m2 where that exceeds the per-bed rule; assumed: bays_per_bed x estimated beds."""
+    mapped=np.asarray(H.parking_surface_m2,float)/P["bay_m2"]; rule=np.asarray(H.beds_est,float)*P["bays_per_bed"]
+    sp=np.maximum(mapped,rule); src=np.where((mapped>=rule)&(mapped>0),"osm","assumed")
+    if "parking_sat_m2" in H:
+        sat=np.asarray(H.parking_sat_m2,float); ok=np.isfinite(sat)
+        sp=np.where(ok,sat/P["bay_m2"],sp); src=np.where(ok,"satellite",src)
+    return sp,src
 def visits(H,P=A):
     b=H.beds_est
     pat=b*(P["persons_bed_out"]+P["persons_bed_vis"])/P["occ_pat"]*P["car_share_pat"]
@@ -66,7 +84,7 @@ def hub_demand(H,year,scen="base",P=A):
     pat,staff=visits(H,P); veh=pat+staff
     sh=ev_share(year,scen,P)*P["ev_skew"]*P["demand_mult"]
     evs=veh*sh; sess=evs*P["p_charge"]; kwh_vis=sess*P["kwh_session"]
-    m=ev_fleet(year,scen,P)/P["ev_now"]
+    m=ev_fleet(year,scen,P)/ev_fleet(2026,scen,P)   # station count is the 2026 snapshot, so it grows with the fleet relative to 2026
     D_total=ev_fleet(year,scen,P)*P["pub_kwh_ev"]
     S_Y=P["n_st0"]*max(1.0,m)**P["st_elas"]
     f=np.clip(H.pop_3km/P["pop_ref"],0.2,2.5)

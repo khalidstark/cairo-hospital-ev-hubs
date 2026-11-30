@@ -2,7 +2,13 @@
 import sys; sys.path.insert(0,"scripts")
 import geopandas as gpd, pandas as pd, numpy as np, re
 from hosp_lib import *
+import os
 H=gpd.read_parquet("data/processed/hospitals_geo.parquet")
+# real building heights (GlobalBuildingAtlas, scripts/04a_gba_heights.py) and optional satellite-measured parking
+H=H.drop(columns=[c for c in("gba_h_m","gba_h_max_m","gba_area_m2","gba_n","parking_sat_m2") if c in H])
+if os.path.exists("data/processed/hospital_heights.csv"): H=H.merge(pd.read_csv("data/processed/hospital_heights.csv"),on="cid",how="left")
+if os.path.exists("data/processed/parking_satellite.csv"):
+    ps=pd.read_csv("data/processed/parking_satellite.csv")[["cid","parking_m2"]].rename(columns={"parking_m2":"parking_sat_m2"}); H=H.merge(ps,on="cid",how="left")
 H=size_beds(H)
 pat,staff=visits(H); H["veh_day"]=pat+staff; H["veh_day_pat"]=pat; H["veh_day_staff"]=staff
 H["dwell_h"]=(pat*A["dwell_pat"]+staff*A["dwell_staff"])/(pat+staff)
@@ -17,7 +23,7 @@ f=lambda c,k,sub=None:(C.get(str(c),{}).get(k) if sub is None else (C.get(str(c)
 H["frc"]=[f(c,"flow","frc") for c in H.cid]; H["ff_speed"]=[f(c,"flow","freeFlowSpeed") for c in H.cid]; H["cur_speed"]=[f(c,"flow","currentSpeed") for c in H.cid]
 H["tt_ev_2km"]=[len(C[str(c)]["ev"]) if str(c) in C and isinstance(C[str(c)].get("ev"),list) else np.nan for c in H.cid]
 H["tt_parking_300m"]=[len(C[str(c)]["park"]) if str(c) in C and isinstance(C[str(c)].get("park"),list) else np.nan for c in H.cid]
-H["spaces_est"]=np.maximum(H.parking_surface_m2/25.0,H.beds_est*0.5).round()
+sp,src=spaces(H); H["spaces_est"]=np.round(sp); H["spaces_src"]=src
 H["candidate"]=H.beds_est>=100
 # calibration against anchors: name patterns -> reported beds (see docs/research/web_research.md); weak, order-of-magnitude only
 anch=[("Dar Al Fouad",138,"IFC 2005-07 (outdated)"),("Saudi German",300,"vaidam (unverified)"),("Al-Azhar University Specialized",None,""),("As-Salam International|Salam Hospital;As-Salam",300,"blog (unverified)"),("Cleopatra Hospital$",200,"blog (unverified)")]
